@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Würfel</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+    background: radial-gradient(circle at 50% 35%, #2f7d5b, #14402f);
+    font-family: system-ui, sans-serif; color: #fff; user-select: none;
+  }
+  h1 { margin: 0; font-size: 2rem; }
+  .stage { --s: min(40vmin, 220px); width: var(--s); height: var(--s); perspective: 900px; cursor: pointer; }
+  .jump { width: 100%; height: 100%; transform-style: preserve-3d; }
+  .jump.go { animation: jump 1.2s ease-in-out; }
+  @keyframes jump { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-60px); } 70% { transform: translateY(0); } 82% { transform: translateY(-14px); } }
+  .cube {
+    width: 100%; height: 100%; position: relative; transform-style: preserve-3d;
+    transform: rotateX(-25deg) rotateY(30deg);
+    transition: transform 1.2s cubic-bezier(.2,.7,.2,1);
+  }
+  .face {
+    position: absolute; inset: 0; background: linear-gradient(145deg, #fff, #e6e6e6);
+    border-radius: 14%; border: 2px solid #d0d0d0;
+    display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+    padding: 14%; backface-visibility: hidden;
+    box-shadow: inset 0 0 22px rgba(0,0,0,.12);
+  }
+  .pip { width: 70%; height: 70%; place-self: center; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #555, #111); }
+  .pip.red { background: radial-gradient(circle at 35% 30%, #f55, #b00); }
+  .f1 { transform: translateZ(calc(var(--s) / 2)); }
+  .f6 { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
+  .f3 { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); }
+  .f4 { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); }
+  .f2 { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); }
+  .f5 { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); }
+  .shadow { width: 40vmin; max-width: 220px; height: 22px; border-radius: 50%; background: rgba(0,0,0,.3); filter: blur(8px); margin-top: -10px; }
+  #result { font-size: 4rem; font-weight: 800; min-height: 1.2em; }
+  button {
+    font: inherit; font-size: 1.5rem; font-weight: 700; padding: 16px 40px; border: 0; border-radius: 999px;
+    background: #ffd54a; color: #3a2a00; cursor: pointer; box-shadow: 0 6px 0 #c9a21c;
+  }
+  button:active { transform: translateY(4px); box-shadow: 0 2px 0 #c9a21c; }
+  button:disabled { opacity: .7; cursor: default; }
+  a { color: #cfe; }
+</style>
+</head>
+<body>
+  <h1>🎲 Würfel</h1>
+  <div class="stage" id="stage" role="button" aria-label="Würfeln">
+    <div class="jump" id="jump"><div class="cube" id="cube"></div></div>
+  </div>
+  <div class="shadow"></div>
+  <div id="result" aria-live="polite">?</div>
+  <button id="btn">Würfeln!</button>
+  <a href="index.html">← Zurück zur Übersicht</a>
+
+<script>
+  // Punkte pro Augenzahl (Positionen im 3x3-Raster, 1-9)
+  var PIPS = { 1:[5], 2:[1,9], 3:[1,5,9], 4:[1,3,7,9], 5:[1,3,5,7,9], 6:[1,3,4,6,7,9] };
+  // Drehung, bei der die Zahl vorne liegt (gegenüberliegende Seiten ergeben 7)
+  var ROT = { 1:[0,0], 6:[0,180], 3:[0,-90], 4:[0,90], 2:[-90,0], 5:[90,0] };
+
+  var cube = document.getElementById('cube'), jump = document.getElementById('jump');
+  var btn = document.getElementById('btn'), result = document.getElementById('result');
+
+  for (var n = 1; n <= 6; n++) {
+    var f = document.createElement('div');
+    f.className = 'face f' + n;
+    for (var p = 1; p <= 9; p++) {
+      var cell = document.createElement('div');
+      cell.style.display = 'grid';
+      if (PIPS[n].indexOf(p) >= 0) {
+        var d = document.createElement('div');
+        d.className = 'pip' + (n === 1 ? ' red' : '');
+        cell.appendChild(d);
+      }
+      f.appendChild(cell);
+    }
+    cube.appendChild(f);
+  }
+
+  var rx = -25, ry = 30, busy = false;
+
+  function roll() {
+    if (busy) return;
+    busy = true; btn.disabled = true; result.textContent = '…';
+    var value = Math.floor(Math.random() * 6) + 1;
+    var tx = ROT[value][0], ty = ROT[value][1];
+    // immer vorwärts drehen, mit mehreren Umdrehungen
+    rx = Math.ceil((rx - tx) / 360) * 360 + tx + 720;
+    ry = Math.ceil((ry - ty) / 360) * 360 + ty + 1080;
+    cube.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
+    jump.classList.remove('go'); void jump.offsetWidth; jump.classList.add('go');
+    setTimeout(function () {
+      result.textContent = value;
+      busy = false; btn.disabled = false;
+    }, 1250);
+  }
+
+  btn.addEventListener('click', roll);
+  document.getElementById('stage').addEventListener('click', roll);
+</script>
+</body>
+</html>
