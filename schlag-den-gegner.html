@@ -57,8 +57,12 @@ h1,h2,h3{font-family:var(--head);margin:0;letter-spacing:.03em}
 #scrTitle{justify-content:center;text-align:center;gap:1.4rem;position:relative;overflow:hidden}
 #scrTitle .arch{position:absolute;left:50%;bottom:-38vh;width:150vh;height:78vh;margin-left:-75vh;border-radius:50%;border:1.4rem solid #ffae42;box-shadow:0 0 5rem #ff8c1a,inset 0 0 8rem rgba(42,107,255,.7);opacity:.75;pointer-events:none}
 #scrTitle>*:not(.arch){position:relative}
-#scrTitle .logo{animation:logoIn 1.2s cubic-bezier(.2,1.4,.4,1) both}
-@keyframes logoIn{from{transform:scale(.1) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+/* Das Schild dreht sich beim Auftauchen, beim Start der Show und dann immer wieder von selbst */
+#scrTitle .logo{animation:logoIn 2s cubic-bezier(.2,.9,.3,1) both,idleSpin 7s 3s infinite}
+#scrTitle .logo.spin{animation:spinOnce 2.6s ease-in-out both,idleSpin 7s 3.2s infinite}
+@keyframes logoIn{from{transform:perspective(100rem) rotateY(1080deg) scale(.1);opacity:0}to{transform:none;opacity:1}}
+@keyframes spinOnce{from{transform:none}to{transform:perspective(100rem) rotateY(1440deg)}}
+@keyframes idleSpin{0%,65%{transform:perspective(100rem) rotateY(0)}100%{transform:perspective(100rem) rotateY(360deg)}}
 .tagline{font-family:var(--head);font-size:2.6rem;color:var(--gold);text-shadow:0 .2rem 0 #000;min-height:1.3em}
 .fade{animation:fadeUp .8s both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(1.2rem)}to{opacity:1;transform:none}}
@@ -68,6 +72,12 @@ h1,h2,h3{font-family:var(--head);margin:0;letter-spacing:.03em}
 /* Setup */
 #scrSetup{gap:1.6rem;justify-content:center}
 #scrSetup h2{color:var(--gold);font-size:3.4rem;text-align:center}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;width:100%;max-width:70rem}
+.mode{border:.25rem solid var(--line);border-radius:1.6rem;background:var(--card);color:#fff;padding:1rem 1.2rem;cursor:pointer;text-align:center;display:flex;flex-direction:column;gap:.3rem;font-family:inherit}
+.mode b{font-family:var(--head);font-size:2rem}
+.mode span{font-size:1.15rem;color:var(--muted)}
+.mode.on{border-color:var(--gold);background:rgba(255,210,31,.18);box-shadow:0 0 2rem rgba(255,210,31,.4)}
+.mode.on b{color:var(--gold)}
 .teams2{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;width:100%;max-width:70rem}
 .tbox{background:var(--card);border:.25rem solid var(--line);border-radius:1.6rem;padding:1.4rem;display:flex;flex-direction:column;gap:1.2rem}
 .tbox.t0{border-color:var(--c0)} .tbox.t1{border-color:var(--c1)}
@@ -314,6 +324,7 @@ h1,h2,h3{font-family:var(--head);margin:0;letter-spacing:.03em}
       <div class="tbox t0"><input type="text" id="in0" maxlength="22" aria-label="Name Team 1"><div class="swatches" id="sw0"></div></div>
       <div class="tbox t1"><input type="text" id="in1" maxlength="22" aria-label="Name Team 2"><div class="swatches" id="sw1"></div></div>
     </div>
+    <div class="modes" id="modes"></div>
     <button class="btn gold big" id="btnGo">Los geht's! 🎬</button>
   </section>
 
@@ -373,7 +384,7 @@ const PAL=['#2a8cff','#ff4d4d','#22c55e','#f59e0b','#a855f7','#14b8a6','#ec4899'
 let NGAMES=18, TOTAL=171, WIN_PTS=86;   // Spiel n gibt n Punkte, wie bei der Show (wird unten aus der Spielzahl berechnet)
 
 /* ============ Zustand ============ */
-function fresh(){return {names:['Team Blau','Team Rot'],cols:[0,1],scores:[0,0],results:{},history:[],sound:true,decider:false,started:false}}
+function fresh(){return {names:['Team Blau','Team Rot'],cols:[0,1],scores:[0,0],results:{},history:[],sound:true,decider:false,started:false,mode:'long',runMode:null}}
 let S=fresh();
 try{const j=JSON.parse(localStorage.getItem('sdg-state3')||'null');if(j&&j.names)S=Object.assign(fresh(),j)}catch(e){}
 function save(){try{localStorage.setItem('sdg-state3',JSON.stringify(S))}catch(e){}}
@@ -433,10 +444,11 @@ function renderSB(popTeam){
 document.querySelectorAll('.sbt .adj button').forEach(b=>b.onclick=()=>{const t=+b.dataset.t,d=+b.dataset.d;S.scores[t]=Math.max(0,S.scores[t]+d);save();renderSB(t);const e=endState();if(e&&$('scrHub').classList.contains('on'))showEnd(e.w)});
 
 /* ============ Titel ============ */
-const taglines=['Klasse gegen Klasse!','Zwei Teams. Achtzehn Spiele.','Nur ein Team kann gewinnen!'];
+const taglines=['Klasse gegen Klasse!','Zwei Teams. Viele Spiele.','Nur ein Team kann gewinnen!'];
 $('btnStart').onclick=()=>{
   ac();IA.muted=!S.sound;IA.currentTime=0;IA.volume=1;IA.play().catch(()=>{});
   $('btnStart').remove();
+  const lg=document.querySelector('#scrTitle .logo');lg.classList.remove('spin');void lg.offsetWidth;lg.classList.add('spin');
   let i=0;const t=$('tag');
   const next=()=>{if(i<taglines.length){t.textContent=taglines[i++];t.classList.remove('fade');void t.offsetWidth;t.classList.add('fade');setTimeout(next,2200)}else{$('titleBtns').append(btn('Weiter ▶','gold big',goSetup))}};
   next();confetti(120);
@@ -452,16 +464,18 @@ function buildSetup(){
     const box=$('sw'+t);box.innerHTML='';
     PAL.forEach((c,ci)=>{const s=el('div','sw'+(S.cols[t]===ci?' on':'')+(S.cols[1-t]===ci?' off':''));s.style.background=c;s.onclick=()=>{S.cols[t]=ci;applyColors();buildSetup()};box.append(s)});
   }
+  const mb=$('modes');mb.innerHTML='';
+  ['short','long'].forEach(m=>{const st=modeStats(m);const b=el('button','mode'+(S.mode===m?' on':''),`<b>${m==='short'?'⚡':'🏆'} ${MODES[m].name}</b><span>${MODES[m].time} reine Spielzeit</span><span>${st.n} Spiele · ${st.total} Punkte insgesamt · Sieg ab ${st.win}</span>`);b.onclick=()=>{S.mode=m;setMode(m);buildSetup()};mb.append(b)});
 }
 $('btnGo').onclick=()=>{
   S.names=[$('in0').value.trim()||'Team 1',$('in1').value.trim()||'Team 2'];
   if(S.names[0]===S.names[1])S.names[1]+=' 2';
-  if(S.started&&Object.keys(S.results).length){
+  if(S.started&&Object.keys(S.results).length&&S.runMode===S.mode){
     ask('Es gibt noch einen laufenden Spielstand. Weiterspielen?',()=>enterHub(),()=>{resetKeep();enterHub()});
-  } else enterHub();
+  } else {if(S.runMode&&S.runMode!==S.mode)resetKeep();enterHub()}
 };
-function resetKeep(){const n=S.names,c=S.cols,so=S.sound;S=fresh();S.names=n;S.cols=c;S.sound=so;save()}
-function enterHub(){S.started=true;save();stopIntro(true);applyColors();sfx.start();renderSB();renderHub();show('scrHub')}
+function resetKeep(){const n=S.names,c=S.cols,so=S.sound,m=S.mode;S=fresh();S.names=n;S.cols=c;S.sound=so;S.mode=m;setMode(m);save()}
+function enterHub(){S.started=true;S.runMode=S.mode;save();stopIntro(true);applyColors();sfx.start();renderSB();renderHub();show('scrHub')}
 
 /* ============ Übersicht ============ */
 function remaining(){let r=0;GAMES.forEach(g=>{const v=S.results[g.id];if(v===undefined||v===-1)r+=g.id});return r}
@@ -478,7 +492,7 @@ function renderHub(){
   applyColors();
   $('hubH').textContent=S.decider?'⚔️ Entscheidungsspiel!':'Spieleübersicht';
   const nx=nextGame();
-  $('choose').innerHTML=S.decider?'Alle Spiele sind wieder wählbar – wer das Spiel gewinnt, gewinnt die Show!':`Das nächste Spiel darf wählen: <b style="background:var(--c${chooser()})">${tn(chooser())}</b>`;
+  $('choose').innerHTML=S.decider?'Alle Spiele sind wieder wählbar – wer das Spiel gewinnt, gewinnt die Show!':`Das nächste Spiel darf wählen: <b style="background:var(--c${chooser()})">${tn(chooser())}</b> <span style="color:var(--muted);font-size:.8em">· Restzeit ca. ${GAMES.filter(g=>S.results[g.id]===undefined).reduce((a,g)=>a+g.min,0)} Min</span>`;
   const g=$('grid');g.innerHTML='';
   GAMES.forEach(gm=>{
     const r=S.results[gm.id];const done=!S.decider&&(r===0||r===1);
@@ -754,8 +768,8 @@ function angleSvg(a){const vx=120,vy=170,L=110,r=34,rad=a*Math.PI/180;const ex=v
 function gridSvg(W,Hh,w,h){const cs=22,ox=10,oy=10;let g='';for(let x=0;x<=W;x++)g+=`<line x1="${ox+x*cs}" y1="${oy}" x2="${ox+x*cs}" y2="${oy+Hh*cs}" stroke="#9fb3ff" stroke-width="1"/>`;for(let y=0;y<=Hh;y++)g+=`<line x1="${ox}" y1="${oy+y*cs}" x2="${ox+W*cs}" y2="${oy+y*cs}" stroke="#9fb3ff" stroke-width="1"/>`;
   const pts=[[0,0],[W,0],[W,Hh-h],[W-w,Hh-h],[W-w,Hh],[0,Hh]].map(p=>(ox+p[0]*cs)+','+(oy+p[1]*cs)).join(' ');
   return `<svg class="mathsvg" viewBox="0 0 ${W*cs+20} ${Hh*cs+20}"><polygon points="${pts}" fill="rgba(42,140,255,.45)" stroke="#0c1a55" stroke-width="4"/>${g}</svg>`}
-GAMES.push({id:3,title:'Schätzen',icon:'📏',players:'2 Spieler',mat:['Maßband/Lineal','Seil (ca. 3 m)','Kreide oder Boardmarker'],rules:'Jede Runde ist eine andere Schätzaufgabe: Zahlen schätzen, <b>an die Tafel zeichnen</b>, mit dem <b>Seil messen</b>, die Zeit stoppen oder Winkel und Flächen schätzen. <b>Wer am nächsten dran liegt</b>, bekommt den Punkt. Die Lehrkraft misst nach und trägt die Werte ein.',run:ctx=>{
-  const qs=SCHAETZ.slice();
+GAMES.push({id:3,title:'Schätzen',icon:'📏',players:'2 Spieler',get mat(){return S.mode==='short'?['Maßband/Lineal','Kreide oder Boardmarker']:['Maßband/Lineal','Seil (ca. 3 m)','Kreide oder Boardmarker']},rules:'Jede Runde ist eine andere Schätzaufgabe: Zahlen schätzen, <b>an die Tafel zeichnen</b>, mit dem <b>Seil messen</b>, die Zeit stoppen oder Winkel und Flächen schätzen. <b>Wer am nächsten dran liegt</b>, bekommt den Punkt. Die Lehrkraft misst nach und trägt die Werte ein.',run:ctx=>{
+  const qs=(S.mode==='short'?[1,2,3,7]:[1,2,3,4,5,7]).map(k=>SCHAETZ[k]);
   rounds(ctx,{n:qs.length,noBegin:true,
     begin:(i,a)=>{
       const it=qs[i];let html='',inputs=true;a._ans=it.a;a._unit=it.unit||'';a._get=null;a._it=it;
@@ -790,7 +804,7 @@ GAMES.push({id:3,title:'Schätzen',icon:'📏',players:'2 Spieler',mat:['Maßban
 }});
 
 GAMES.push({id:4,title:'Fehlersuche',icon:'🔍',players:'3 Spieler',rules:'Vier Bilder sehen fast gleich aus – aber <b>eines ist anders</b>! Ihr habt 45 Sekunden. Wer zuerst <b>buzzert</b>, muss den Unterschied <b>erklären</b> (welche Nummer, was ist anders?). Die Lehrkraft entscheidet, ob es richtig ist. Bei „falsch“ darf das andere Team.',run:ctx=>{
-  const ids=shuffle([1,2,3,4,5,6,7,8]);
+  const ids=shuffle([1,2,3,4,5,6,7,8]).slice(0,S.mode==='short'?5:6);
   rounds(ctx,{n:ids.length,secs:45,buzz:true,buzzHint:'Erklärt den Unterschied!',beginLabel:'▶ Bild zeigen',
     ready:(i,a)=>{a.innerHTML='<div class="huge">🔍</div><div class="hint">Welches der vier Bilder ist anders – und was?</div>'},
     begin:(i,a)=>{a.innerHTML='';const pic=el('div','pic');const img=new Image();pic.append(img);a.append(pic);fitInto(ctx,a,pic,img);img.src=`${IMG}fehler/${ids[i]*2-1}.jpg`},
@@ -855,7 +869,7 @@ GAMES.push({id:6,title:'Turbo-Rennen',icon:'🏎️',players:'1 Spieler',rules:'
 
 GAMES.push({id:7,title:'Montagsmaler',icon:'🎨',players:'3 Spieler',mat:['Kreide oder Boardmarker (Tafel)'],rules:'Eine Person zeichnet <b>ohne zu sprechen</b> den Begriff an die Tafel, ihr Team rät. Es geht abwechselnd, jedes Team malt dreimal. Pro Runde sind es 60 Sekunden. <b>Nur die malende Person schaut auf den Bildschirm!</b>',run:ctx=>{
   const words=shuffle(MALEN);
-  rounds(ctx,{n:6,secs:60,beginLabel:'👀 Wort zeigen (nur die malende Person!)',revealLabel:'⏹ Fertig',
+  rounds(ctx,{n:4,secs:60,beginLabel:'👀 Wort zeigen (nur die malende Person!)',revealLabel:'⏹ Fertig',
     ready:(i,a)=>{const t=i%2;a.innerHTML=`<div class="big" style="color:var(--c${t});filter:brightness(1.5)">${tn(t)}</div><div class="hint">Wer malt? Diese Person kommt nach vorn. Alle anderen schauen weg vom Bildschirm!</div>`},
     begin:(i,a)=>{a.innerHTML=`<div class="hint">Zeichne:</div><div class="huge">${esc(words[i])}</div>`},
     reveal:(i,a)=>{a.innerHTML=`<div class="hint">Das Wort war:</div><div class="answer">${esc(words[i])}</div>`},
@@ -1143,33 +1157,46 @@ GAMES.push({id:0,title:'Wortkette',icon:'⛓️',players:'3 Spieler',rules:'Ein 
 
 /* Reihenfolge der Show und Punktwerte (Spiel n = n Punkte) */
 const ORDER=['Wer ist es?','Käsekästchen','Schätzen','Fehlersuche','Bottle Flip','Turbo-Rennen','Flaggen-Duell','Montagsmaler','Merkduell','Hin und her','Becherturm','Basketball','Stirnraten','Wortkette','Kettenmathe','Kugel-Tausch','Salat','Wer ist es? – Finale'];
-GAMES.sort((a,b)=>ORDER.indexOf(a.title)-ORDER.indexOf(b.title));
-GAMES.forEach((g,i)=>g.id=i+1);
-NGAMES=GAMES.length;TOTAL=NGAMES*(NGAMES+1)/2;WIN_PTS=Math.floor(TOTAL/2)+1;
+/* Spielmodi: Welche Spiele gehören dazu und wie lange dauern sie ungefähr (Minuten, inkl. Regeln erklären)? */
+const ALL=GAMES.slice().sort((a,b)=>ORDER.indexOf(a.title)-ORDER.indexOf(b.title));
+const MODES={
+  short:{name:'Kurzes Spiel',time:'ca. 45 Minuten',list:{'Wer ist es?':6,'Schätzen':6,'Fehlersuche':6,'Bottle Flip':4,'Turbo-Rennen':3,'Flaggen-Duell':4,'Basketball':5,'Wortkette':5,'Wer ist es? – Finale':6}},
+  long:{name:'Langes Spiel',time:'höchstens 75 Minuten',list:{'Wer ist es?':5,'Schätzen':8,'Fehlersuche':7,'Bottle Flip':4,'Turbo-Rennen':3,'Flaggen-Duell':4,'Montagsmaler':5,'Merkduell':5,'Hin und her':6,'Becherturm':4,'Basketball':5,'Stirnraten':4,'Kettenmathe':6,'Wer ist es? – Finale':6}}
+};
+function modeStats(m){const n=Object.keys(MODES[m].list).length,total=n*(n+1)/2;return{n,total,win:Math.floor(total/2)+1,min:Object.values(MODES[m].list).reduce((a,b)=>a+b,0)}}
+function setMode(m){
+  if(!MODES[m])m='long';S.mode=m;
+  const act=ALL.filter(g=>g.title in MODES[m].list);
+  act.forEach((g,i)=>{g.id=i+1;g.min=MODES[m].list[g.title]});
+  GAMES.length=0;act.forEach(g=>GAMES.push(g));
+  NGAMES=GAMES.length;TOTAL=NGAMES*(NGAMES+1)/2;WIN_PTS=Math.floor(TOTAL/2)+1;
+}
+setMode(S.mode);
 
 /* ============ Info: alle Spiele, Fragen, Material ============ */
 const MATERIAL=[
-  ['Maßband oder langes Lineal (mind. 1 m)','Schätzen'],
-  ['Seil, ca. 3 m lang','Schätzen'],
-  ['Kreide oder Boardmarker','Schätzen, Montagsmaler'],
-  ['2 Plastikflaschen (0,5 l), halb mit Wasser gefüllt','Bottle Flip'],
-  ['30 Becher (je Team 15) für den Turm','Becherturm'],
-  ['4 Becher (2 pro Team)','Kugel-Tausch'],
-  ['12 rote + 12 blaue Kugeln (je Team 6 rote + 6 blaue), z. B. Murmeln, Tischtennisbälle, Knet- oder Papierkugeln','Kugel-Tausch'],
-  ['Zettel und Stifte (optional)','Kettenmathe, Salat']
+  ['Maßband oder langes Lineal (mind. 1 m)','Schätzen','Kurz + Lang'],
+  ['Kreide oder Boardmarker','Schätzen, Montagsmaler','Kurz + Lang'],
+  ['2 Plastikflaschen (0,5 l), halb mit Wasser gefüllt','Bottle Flip','Kurz + Lang'],
+  ['Seil, ca. 3 m lang','Schätzen','nur Langes Spiel'],
+  ['30 Becher (je Team 15) für den Turm','Becherturm','nur Langes Spiel'],
+  ['Zettel und Stifte (optional)','Kettenmathe','nur Langes Spiel'],
+  ['4 Becher (2 pro Team) und je Team 6 rote + 6 blaue Kugeln – nur wenn du „Kugel-Tausch“ zusätzlich einbaust','Kugel-Tausch','nicht in den Modi']
 ];
 function buildInfo(){
   const li=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
   let h='<h2>📋 Alle Spiele, Fragen und Material</h2>';
-  h+='<div class="g"><h3>🧰 Materialliste für die Lehrkraft</h3><table>'+MATERIAL.map(m=>`<tr><td>${esc(m[0])}</td><td class="meta">${esc(m[1])}</td></tr>`).join('')+'</table><p class="meta">Alles andere läuft digital. Die Tafel wird zum Buzzer: Die Kinder tippen links bzw. rechts auf den Buzzer (oder Taste A / L).</p></div>';
-  h+=`<div class="g"><h3>Ablauf</h3><p>Spiel 1 bringt 1 Punkt, Spiel ${NGAMES} bringt ${NGAMES} Punkte (insgesamt ${TOTAL}). Wer ${WIN_PTS} Punkte erreicht – oder nicht mehr einzuholen ist – gewinnt. Pro Spiel zeigt die Seite zuerst nur den Titel, die Teams bestimmen ihre Spieler, dann werden die Regeln erklärt.</p></div>`;
-  GAMES.forEach(g=>{
-    h+=`<div class="g"><h3>Spiel ${g.id}: ${g.icon} ${esc(g.title)} <span class="meta">(${g.id} ${g.id===1?'Punkt':'Punkte'} · ${esc(g.players)} pro Team)</span></h3><div>${g.rules}</div>`;
+  h+='<div class="g"><h3>🧰 Materialliste für die Lehrkraft</h3><table>'+MATERIAL.map(m=>`<tr><td>${esc(m[0])}</td><td class="meta">${esc(m[1])}</td><td class="meta">${esc(m[2])}</td></tr>`).join('')+'</table><p class="meta">Alles andere läuft digital. Die Tafel wird zum Buzzer: Die Kinder tippen links bzw. rechts auf den Buzzer (oder Taste A / L).</p></div>';
+  h+=`<div class="g"><h3>Ablauf</h3><p>Das n-te Spiel bringt n Punkte. Wer mehr als die Hälfte aller Punkte hat – oder nicht mehr einzuholen ist – gewinnt. Pro Spiel zeigt die Seite zuerst nur den Titel, die Teams bestimmen ihre Spieler, dann werden die Regeln erklärt.</p></div>`;
+  ['short','long'].forEach(m=>{const st=modeStats(m);h+=`<div class="g"><h3>${m==='short'?'⚡':'🏆'} ${MODES[m].name} – ${MODES[m].time} <span class="meta">(geschätzt ${st.min} Min · ${st.n} Spiele · ${st.total} Punkte · Sieg ab ${st.win})</span></h3><table>${ALL.filter(g=>g.title in MODES[m].list).map((g,i)=>`<tr><td>${i+1}. ${g.icon} ${esc(g.title)}</td><td class="meta">ca. ${MODES[m].list[g.title]} Min</td></tr>`).join('')}</table></div>`});
+  ALL.forEach(g=>{
+    const inS=g.title in MODES.short.list,inL=g.title in MODES.long.list;
+    h+=`<div class="g"><h3>${g.icon} ${esc(g.title)} <span class="meta">(${esc(g.players)} pro Team · ${inS&&inL?'Kurz + Lang':inL?'nur Langes Spiel':inS?'nur Kurzes Spiel':'in keinem Modus'})</span></h3><div>${g.rules}</div>`;
     if(g.mat&&g.mat.length)h+=`<div class="meta">🧰 ${g.mat.map(esc).join(' · ')}</div>`;
     if(g.title==='Wer ist es?')h+='<div class="meta">Gesichter:</div>'+li(PROMIS_A.map(p=>esc(p[1])));
     if(g.title==='Wer ist es? – Finale')h+='<div class="meta">Gesichter (Namen bitte prüfen):</div>'+li(PROMIS_B.map(p=>esc(p[1])));
     if(g.title==='Schätzen')h+='<div class="meta">Aufgaben (Lösung):</div>'+li(SCHAETZ.map(s=>s.type==='angle'?'Winkel schätzen (zufällig erzeugt)':s.type==='grid'?'Fläche auf Kästchenpapier schätzen (zufällig erzeugt)':`${s.q} → <b>${s.a} ${esc(s.unit)}</b>`));
-    if(g.title==='Fehlersuche')h+='<div class="meta">8 Bilderrätsel (45 Sekunden je Bild), die Lösung wird mit rotem Kreis gezeigt.</div>';
+    if(g.title==='Fehlersuche')h+='<div class="meta">8 Bilderrätsel vorhanden, 5 (kurz) bzw. 6 (lang) davon je Spiel, 45 Sekunden je Bild, die Lösung wird mit rotem Kreis gezeigt.</div>';
     if(g.title==='Montagsmaler')h+='<div class="meta">Begriffe:</div><div>'+MALEN.map(esc).join(', ')+'</div>';
     if(g.title==='Hin und her')h+='<div class="meta">Wissensfragen (dazu zufällige Kopfrechenaufgaben +, −, ×, ÷):</div>'+li(FACTS.map(f=>esc(f[0])+' → <b>'+esc(f[1])+'</b>'));
     if(g.title==='Stirnraten')h+='<div class="meta">Begriffe:</div><div>'+STIRN.map(esc).join(', ')+'</div>';
