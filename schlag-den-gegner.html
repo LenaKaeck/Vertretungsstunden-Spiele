@@ -689,16 +689,24 @@ const SCHAETZ=[
   {type:'num',q:'Wie viele Knochen hat ein erwachsener Mensch?',a:206,unit:'Knochen'},
   {type:'measure',q:'Ein Spieler pro Team zeichnet nacheinander einen Strich an die Tafel, der genau <b>40 cm</b> lang ist – ohne Lineal!',a:40,unit:'cm',lab:'Gemessene Länge',mat:'Kreide/Boardmarker, Maßband'},
   {type:'stop',q:'Wer stoppt <b>genau 10 Sekunden</b>? Drückt auf STOPP, wenn ihr meint, dass 10 Sekunden um sind!',a:10,unit:'Sekunden'},
-  {type:'angle'},
+  {type:'angle',a:65},
   {type:'measure',dims:2,q:'Zeichnet ein <b>Rechteck mit 20 cm² Fläche</b> an die Tafel (nacheinander, ohne Lineal)!',a:20,unit:'cm²',lab:'Gemessen (Länge × Breite in cm)',mat:'Kreide/Boardmarker, Lineal'},
   {type:'measure',q:'Haltet das Seil so, dass zwischen euren Händen <b>genau 2,5 m</b> Seil gespannt sind (nacheinander)!',a:250,unit:'cm',lab:'Gemessene Länge (cm)',mat:'Seil (ca. 3 m), Maßband'},
-  {type:'grid'},
+  {type:'grid',W:8,H:5,w:3,h:2},
   {type:'num',q:'Wie hoch ist der Eiffelturm (mit Antenne)?',a:330,unit:'Meter'}
 ];
 const MALEN=['Haus','Katze','Fahrrad','Eisbär','Regenschirm','Rakete','Pizza','Gitarre','Schmetterling','Schlange','Leuchtturm','Fußball','Brille','Zahnbürste','Krokodil','Feuerwehr','Schneemann','Piratenschiff','Elefant','Computer','Sonnenblume','Hubschrauber','Eiscreme','Zirkus','Wasserfall','Dinosaurier','Weihnachtsbaum','Schultasche','Pinguin','Burg','Roller','Kuh','Geburtstagskuchen','Brücke','Drache','Vulkan','Tintenfisch','Zahnarzt','Strand','Kaktus'];
 const STIRN=['Elefant','Lehrerin','Pizza','Fußball','Giraffe','Feuerwehrmann','Schokolade','Handy','Zahnbürste','Fahrrad','Pirat','Regenbogen','Schmetterling','Bäcker','Weihnachtsmann','Eiscreme','Hund','Handball','Schwimmbad','Computer','Känguru','Rakete','Geburtstag','Schultasche','Banane','Polizist','Tiger','Spaghetti','Kino','Skateboard','Pinguin','Arzt','Zirkus','Fernseher','Hamburger','Dinosaurier','Gitarre','Schneemann','Astronaut','Krokodil','Mathe','Sonnenbrille','Trampolin','Ritter','Hexe','Rutsche','Wasserball','Pferd','Superheld'];
 const SALAT=['Taschenrechner','Blumentopf','Baumhaus','Torbogen','Kopfnuss','Spielplatz','Schultasche','Regenbogen','Handball','Kühlschrank','Schmetterling','Hausaufgabe','Fahrradhelm','Klassenzimmer','Pausenbrot','Sonnenblume','Zahnbürste','Schneemann','Lesezeichen','Federmäppchen','Wasserflasche','Turnbeutel','Radiergummi','Spitzer'];
 const FACTS=[['Wie viele Beine hat eine Spinne?','8'],['Hauptstadt von Italien?','Rom'],['Das größte Landtier?','Der Elefant'],['Wie viele Minuten hat eine Stunde?','60'],['Welche Farbe entsteht aus Blau + Gelb?','Grün'],['Wie viele Kontinente gibt es?','7'],['Hauptstadt von Frankreich?','Paris'],['Welcher Planet ist der Sonne am nächsten?','Merkur'],['Wie viele Seiten hat ein Würfel?','6'],['Welches Tier frisst Bambus?','Der Panda'],['Wie viele Monate haben 28 Tage?','Alle 12'],['Wie heißt der längste Fluss Deutschlands?','Der Rhein'],['Wie viele Tage hat eine Woche?','7'],['In welcher Stadt steht das Brandenburger Tor?','Berlin']];
+/* Hin und her: feste Fragenfolge (abwechselnd Rechnen und Wissen) */
+const MATHQ=[['27 + 48','75'],['91 − 36','55'],['7 × 8','56'],['72 ÷ 9','8'],['64 + 29','93'],['120 − 45','75'],['9 × 6','54'],['56 ÷ 7','8'],['38 + 47','85'],['143 − 58','85'],['12 × 4','48'],['81 ÷ 9','9']];
+const HQ=[];MATHQ.forEach((m,i)=>{HQ.push(m);if(FACTS[i])HQ.push(FACTS[i])});
+/* Salat: feste Buchstabenfolge je Wort (immer gleich) */
+function scrWord(w){let h=2166136261;for(const c of w)h=Math.imul(h^c.charCodeAt(0),16777619);const s=w.toUpperCase().split('');
+  const rng=()=>{h|=0;h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  for(let k=0;k<20;k++){for(let i=s.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[s[i],s[j]]=[s[j],s[i]]}if(s.join('')!==w.toUpperCase())break}return s.join('')}
+const HOOPS=[[700,230],[800,200],[620,260],[860,280],[740,180],[680,250]];
 
 /* ============ Die Spiele ============ */
 const GAMES=[];
@@ -706,7 +714,7 @@ const GAMES=[];
 /* Wer ist es? (Spiel 1 und 15) – mit Buzzern */
 function promisGame(list,mode){
   return ctx=>{
-    const items=shuffle(list);
+    const items=list;
     rounds(ctx,{n:items.length,buzz:true,buzzHint:'Wer ist es?',
       ready:(i,a)=>{a.innerHTML=`<div class="huge">🕵️❓</div><div class="hint">${mode==='blur'?'Das Bild wird langsam scharf.':'Die Kacheln verschwinden nach und nach.'} Wer zuerst buzzert und richtig rät, bekommt den Punkt!</div>`},
       begin:(i,a)=>{
@@ -774,8 +782,8 @@ GAMES.push({id:3,title:'Schätzen',icon:'📏',players:'2 Spieler',get mat(){ret
     begin:(i,a)=>{
       const it=qs[i];let html='',inputs=true;a._ans=it.a;a._unit=it.unit||'';a._get=null;a._it=it;
       a.innerHTML='';
-      if(it.type==='angle'){const ang=rnd(4,34)*5;a._ans=ang;a._unit='°';a.append(el('div','q','Wie groß ist dieser Winkel?'));a.insertAdjacentHTML('beforeend',angleSvg(ang))}
-      else if(it.type==='grid'){const W=rnd(6,9),Hh=rnd(4,6),w=rnd(2,W-3),h=rnd(1,Hh-2);a._ans=W*Hh-w*h;a._unit='Kästchen';a.append(el('div','q','Wie viele Kästchen groß ist die blaue Fläche? <small style="font-weight:600;color:var(--muted)">(Nicht zählen – schätzen!)</small>'));a.insertAdjacentHTML('beforeend',gridSvg(W,Hh,w,h))}
+      if(it.type==='angle'){const ang=it.a;a._ans=ang;a._unit='°';a.append(el('div','q','Wie groß ist dieser Winkel?'));a.insertAdjacentHTML('beforeend',angleSvg(ang))}
+      else if(it.type==='grid'){const W=it.W,Hh=it.H,w=it.w,h=it.h;a._ans=W*Hh-w*h;a._unit='Kästchen';a.append(el('div','q','Wie viele Kästchen groß ist die blaue Fläche? <small style="font-weight:600;color:var(--muted)">(Nicht zählen – schätzen!)</small>'));a.insertAdjacentHTML('beforeend',gridSvg(W,Hh,w,h))}
       else{a.append(el('div','q',it.q));if(it.type==='num')a.append(el('div','hint','Antwort in: <b>'+esc(it.unit)+'</b>'))}
       if(it.mat)a.append(el('div','hint','🧰 '+esc(it.mat)));
       if(it.type==='stop'){
@@ -804,7 +812,7 @@ GAMES.push({id:3,title:'Schätzen',icon:'📏',players:'2 Spieler',get mat(){ret
 }});
 
 GAMES.push({id:4,title:'Fehlersuche',icon:'🔍',players:'3 Spieler',rules:'Vier Bilder sehen fast gleich aus – aber <b>eines ist anders</b>! Ihr habt 45 Sekunden. Wer zuerst <b>buzzert</b>, muss den Unterschied <b>erklären</b> (welche Nummer, was ist anders?). Die Lehrkraft entscheidet, ob es richtig ist. Bei „falsch“ darf das andere Team.',run:ctx=>{
-  const ids=shuffle([1,2,3,4,5,6,7,8]).slice(0,S.mode==='short'?5:6);
+  const ids=[1,2,3,4,5,6,7,8].slice(0,S.mode==='short'?5:6);
   rounds(ctx,{n:ids.length,secs:45,buzz:true,buzzHint:'Erklärt den Unterschied!',beginLabel:'▶ Bild zeigen',
     ready:(i,a)=>{a.innerHTML='<div class="huge">🔍</div><div class="hint">Welches der vier Bilder ist anders – und was?</div>'},
     begin:(i,a)=>{a.innerHTML='';const pic=el('div','pic');const img=new Image();pic.append(img);a.append(pic);fitInto(ctx,a,pic,img);img.src=`${IMG}fehler/${ids[i]*2-1}.jpg`},
@@ -868,7 +876,7 @@ GAMES.push({id:6,title:'Turbo-Rennen',icon:'🏎️',players:'1 Spieler',rules:'
 }});
 
 GAMES.push({id:7,title:'Montagsmaler',icon:'🎨',players:'3 Spieler',mat:['Kreide oder Boardmarker (Tafel)'],rules:'Eine Person zeichnet <b>ohne zu sprechen</b> den Begriff an die Tafel, ihr Team rät. Es geht abwechselnd, jedes Team malt dreimal. Pro Runde sind es 60 Sekunden. <b>Nur die malende Person schaut auf den Bildschirm!</b>',run:ctx=>{
-  const words=shuffle(MALEN);
+  const words=MALEN;
   rounds(ctx,{n:4,secs:60,beginLabel:'👀 Wort zeigen (nur die malende Person!)',revealLabel:'⏹ Fertig',
     ready:(i,a)=>{const t=i%2;a.innerHTML=`<div class="big" style="color:var(--c${t});filter:brightness(1.5)">${tn(t)}</div><div class="hint">Wer malt? Diese Person kommt nach vorn. Alle anderen schauen weg vom Bildschirm!</div>`},
     begin:(i,a)=>{a.innerHTML=`<div class="hint">Zeichne:</div><div class="huge">${esc(words[i])}</div>`},
@@ -878,7 +886,7 @@ GAMES.push({id:7,title:'Montagsmaler',icon:'🎨',players:'3 Spieler',mat:['Krei
 
 GAMES.push({id:8,title:'Merkduell',icon:'🃏',players:'2 Spieler',rules:'Das klassische Memory! Abwechselnd deckt ein Team zwei Karten auf. <b>Gefundene Paare</b> bringen einen Punkt – und ihr dürft gleich nochmal. Wer die meisten Paare hat, gewinnt.',run:ctx=>{
   const names=['nine','stift','buch','hase','knochen','loewe','auto','blume'];
-  const deck=shuffle(names.concat(names));let cur=0,first=-1,lock=false,sc=[0,0],matched=0;
+  const deck=[0,3,5,1,7,2,4,6,5,0,2,7,1,6,3,4].map(k=>names[k]);let cur=0,first=-1,lock=false,sc=[0,0],matched=0;
   const st=ctx.stage;st.innerHTML='';
   const tally=ctx.tally(),turn=el('div','turn'),host=el('div','rarea'),grid=el('div','mem');host.append(grid);st.append(tally,turn,host);fitSquare(ctx,host,grid);
   const cards=deck.map((n,i)=>{const c=el('button','card');c.innerHTML=`<div class="in"><div class="ba">?</div><div class="fa"><img src="${IMG}merk/${n}.png" alt=""></div></div>`;c.onclick=()=>flip(i);grid.append(c);return c});
@@ -900,7 +908,7 @@ GAMES.push({id:8,title:'Merkduell',icon:'🃏',players:'2 Spieler',rules:'Das kl
 
 /* 9: Hin und her – Tauziehen mit Buzzern */
 GAMES.push({id:9,title:'Hin und her',icon:'🪢',players:'3 Spieler',rules:'Das <b>Tauziehen-Quiz</b>: Es kommt eine Frage. Wer zuerst <b>buzzert</b> und richtig antwortet, zieht den Knoten ein Stück auf seine Seite. Wer den Knoten ganz zu sich zieht, gewinnt! Eine falsche Antwort sperrt den Buzzer für diese Frage.',run:ctx=>{
-  const R=5;let pos=0,facts=shuffle(FACTS),fi=0,over=false,qq=null;
+  const R=5;let pos=0,qi=0,over=false,qq=null;
   const st=ctx.stage;st.innerHTML='';st.className='bzs';
   const mid=el('div','mid');
   const rope=el('div','rope');
@@ -911,14 +919,7 @@ GAMES.push({id:9,title:'Hin und her',icon:'🪢',players:'3 Spieler',rules:'Das 
   mid.append(rope,q,msg,ctl);
   const bz=Buzzers(ctx,onBuzz);st.append(bz.els[0],mid,bz.els[1]);
   function place(){knot.style.left=(3+(pos+R)/(2*R)*94)+'%'}
-  function makeQ(){
-    if(Math.random()<.3&&fi<facts.length){const f=facts[fi++];return {t:f[0],a:f[1]}}
-    const k=rnd(0,3);let a,b;
-    if(k===0){a=rnd(12,89);b=rnd(11,69);return {t:`${a} + ${b}`,a:String(a+b)}}
-    if(k===1){a=rnd(40,150);b=rnd(11,Math.min(39,a-1));return {t:`${a} − ${b}`,a:String(a-b)}}
-    if(k===2){a=rnd(3,12);b=rnd(3,12);return {t:`${a} × ${b}`,a:String(a*b)}}
-    b=rnd(3,12);const c=rnd(3,12);return {t:`${b*c} ÷ ${b}`,a:String(c)}
-  }
+  function makeQ(){const q=HQ[qi%HQ.length];qi++;return {t:q[0],a:q[1]}}
   function newQ(){
     if(over)return;qq=makeQ();msg.innerHTML='';
     q.innerHTML=`<div class="huge" style="font-size:min(6rem,8vw)">${esc(qq.t)}</div><div id="sol" style="min-height:4rem"></div>`;
@@ -951,7 +952,7 @@ GAMES.push({id:10,title:'Basketball',icon:'🏀',players:'3 Spieler',rules:'Digi
   const ang=$('rAng'),pow=$('rPow');
   ang.oninput=()=>{$('bAng').textContent=ang.value;if(!ball)draw()};pow.oninput=()=>{$('bPow').textContent=pow.value;if(!ball)draw()};
   ctx.offs.push(()=>cancelAnimationFrame(raf));
-  function newHoop(){hx=rnd(560,880);hy=rnd(170,290)}
+  function newHoop(){const h=HOOPS[Math.min(n,HOOPS.length-1)];hx=h[0];hy=h[1]}
   function setTurn(){const t=n%2;turn.style.setProperty('--tc','var(--c'+t+')');turn.textContent=`${S.names[t]} wirft – Wurf ${Math.floor(n/2)+1} von 3`}
   function vel(){const a=ang.value*Math.PI/180,s=pow.value*K;return [s*Math.cos(a),-s*Math.sin(a)]}
   function draw(){
@@ -995,7 +996,7 @@ GAMES.push({id:10,title:'Basketball',icon:'🏀',players:'3 Spieler',rules:'Digi
 }});
 
 GAMES.push({id:11,title:'Stirnraten',icon:'🤔',players:'4 Spieler',rules:'Eine Person setzt sich <b>mit dem Rücken zum Bildschirm</b>. Die anderen aus dem Team erklären den Begriff – ohne das Wort selbst zu sagen! In 60 Sekunden so viele wie möglich. Dann ist das andere Team dran.',run:ctx=>{
-  const words=shuffle(STIRN);let wi=0,turn=0,sc=[0,0];
+  const words=STIRN;let wi=0,turn=0,sc=[0,0];
   const st=ctx.stage;st.innerHTML='';
   const mid=el('div','mid'),tally=ctx.tally(),top=el('div','rtop'),area=el('div','rarea'),ctl=el('div','rctl');
   mid.append(tally,top,area,ctl);st.append(mid);ctx.setScore(sc,false);
@@ -1016,20 +1017,9 @@ GAMES.push({id:11,title:'Stirnraten',icon:'🤔',players:'4 Spieler',rules:'Eine
   ready();
 }});
 
-function makeChain(steps){
-  let v=rnd(3,15);const start=v,list=[];
-  for(let k=0;k<steps;k++){
-    for(let t=0;t<40;t++){
-      const op=pick(['+','−','×','÷','+','−']);let n;
-      if(op==='+'){n=rnd(2,15);v+=n;list.push(['+',n]);break}
-      if(op==='−'&&v>2){n=rnd(1,Math.min(15,v));v-=n;list.push(['−',n]);break}
-      if(op==='×'&&v<=25&&v>0){n=rnd(2,4);v*=n;list.push(['×',n]);break}
-      if(op==='÷'){const ds=[2,3,4,5].filter(d=>v%d===0&&v>=d);if(ds.length){n=pick(ds);v/=n;list.push(['÷',n]);break}}
-      if(t===39){n=rnd(2,9);v+=n;list.push(['+',n])}
-    }
-  }
-  return {start,list,result:v};
-}
+/* Feste Rechenketten (3 bis 7 Schritte); das Ergebnis wird aus den Schritten berechnet */
+const CHAINS=[[8,[['+',5],['×',2],['−',6]]],[12,[['−',4],['×',3],['÷',4],['+',9]]],[7,[['+',8],['×',2],['−',12],['÷',3],['+',14]]],[15,[['−',7],['×',4],['+',18],['÷',5],['×',3],['−',13]]],[9,[['+',6],['×',3],['−',20],['÷',5],['+',17],['×',2],['−',9]]]].map(([start,list])=>{let v=start;list.forEach(([o,n])=>{v=o==='+'?v+n:o==='−'?v-n:o==='×'?v*n:v/n});return{start,list,result:v}});
+function makeChain(steps){return CHAINS[steps-3]}
 GAMES.push({id:12,title:'Kettenmathe',icon:'🔗',players:'3 Spieler',mat:['Zettel und Stifte (optional)'],rules:'Eine Startzahl erscheint, dann folgen <b>nacheinander Rechenschritte</b> – immer nur einer auf einmal. Rechnet im Kopf mit! Am Ende steht „= ?“. Wer zuerst <b>buzzert</b> und das richtige Ergebnis nennt, bekommt den Punkt.',run:ctx=>{
   let ms=3000;
   rounds(ctx,{n:5,buzz:true,buzzHint:'Ergebnis nennen!',beginLabel:'▶ Kette starten',
@@ -1071,8 +1061,8 @@ GAMES.push({id:13,title:'Kugel-Tausch',icon:'🔴🔵',players:'2 Spieler',mat:[
 }});
 
 GAMES.push({id:14,title:'Salat',icon:'🥗',players:'3 Spieler',mat:['Zettel und Stifte (optional)'],rules:'Die <b>Buchstaben sind durcheinander</b> geraten – ein Buchstabensalat! Welches Wort steckt dahinter? Wer zuerst <b>buzzert</b> und das richtige Wort nennt, bekommt den Punkt. Pro Wort 45 Sekunden.',run:ctx=>{
-  const ws=shuffle(SALAT).slice(0,6);
-  const scr=w=>{const s=w.toUpperCase().split('');let t;for(let k=0;k<30;k++){t=shuffle(s).join('');if(t!==w.toUpperCase())break}return t};
+  const ws=SALAT.slice(0,6);
+  const scr=scrWord;
   rounds(ctx,{n:ws.length,secs:45,buzz:true,buzzHint:'Welches Wort?',beginLabel:'▶ Salat zeigen',
     ready:(i,a)=>{a.innerHTML='<div class="huge">🥗</div><div class="hint">Aus den Buchstaben wird ein Wort. Welches?</div>'},
     begin:(i,a)=>{a.innerHTML='';const l=el('div','letters');scr(ws[i]).split('').forEach((ch,k)=>{const s=el('span','',ch);s.style.animationDelay=(k*0.04)+'s';l.append(s)});a.append(l)},
@@ -1100,7 +1090,7 @@ const FLAGS=[
   ['Bulgarien',fh('#fff','#00966e','#d62612')],['Litauen',fh('#fdb913','#006a44','#c1272d')],['Luxemburg',fh('#ed2939','#fff','#00a1de')],['Estland',fh('#0072ce','#000','#fff')]
 ];
 GAMES.push({id:0,title:'Flaggen-Duell',icon:'🚩',players:'3 Spieler',rules:'Eine Flagge erscheint – <b>welches Land ist das?</b> Wer zuerst <b>buzzert</b> und das richtige Land nennt, bekommt den Punkt. Bei einer falschen Antwort darf das andere Team.',run:ctx=>{
-  const fl=shuffle(FLAGS).slice(0,8);
+  const fl=FLAGS.slice(0,8);
   rounds(ctx,{n:fl.length,buzz:true,buzzHint:'Welches Land?',
     ready:(i,a)=>{a.innerHTML='<div class="huge">🚩❓</div><div class="hint">Welches Land gehört zu dieser Flagge?</div>'},
     begin:(i,a)=>{a.innerHTML='';const pic=el('div','pic');pic.innerHTML=`<svg viewBox="0 0 30 20" style="width:100%;height:100%;display:block" preserveAspectRatio="none">${fl[i][1]}</svg>`;a.append(pic);
@@ -1137,7 +1127,7 @@ GAMES.push({id:0,title:'Wortkette',icon:'⛓️',players:'3 Spieler',rules:'Ein 
   function turnTimer(){if(tm){tm.stop();tm.el.remove()}tm=Timer(ctx,10,()=>fail());top.append(tm.el);tm.start()}
   function setTurn(){turnEl.style.setProperty('--tc','var(--c'+turn+')');turnEl.textContent=S.names[turn]+' ist dran'}
   function show(){area.innerHTML=`<div class="hint">Letztes Wort:</div><div class="huge" style="font-size:min(6rem,9vw)">${esc(cur)}</div><div class="big" style="font-size:2.4rem">Nächstes Wort beginnt mit <span style="color:var(--gold);font-size:1.4em">${esc(need.toUpperCase())}</span></div>`;area.append(inp);inp.value='';setTurn();setTimeout(()=>inp.focus(),50)}
-  function newRound(){round++;used=new Set();cur=pick(STARTS);used.add(cur.toLowerCase());need=last(cur);turn=round%2;ctl.innerHTML='';ctl.append(go,btn('✘ Team scheitert','',fail));show();turnTimer()}
+  function newRound(){round++;used=new Set();cur=STARTS[(round-1)%STARTS.length];used.add(cur.toLowerCase());need=last(cur);turn=round%2;ctl.innerHTML='';ctl.append(go,btn('✘ Team scheitert','',fail));show();turnTimer()}
   function submit(){
     if(over)return;const w=inp.value.trim();if(w.length<2)return;
     if(w[0].toLowerCase()!==need){msg.innerHTML=`Das Wort muss mit <b>${esc(need.toUpperCase())}</b> beginnen!`;sfx.wrong();return}
@@ -1193,15 +1183,18 @@ function buildInfo(){
     const inS=g.title in MODES.short.list,inL=g.title in MODES.long.list;
     h+=`<div class="g"><h3>${g.icon} ${esc(g.title)} <span class="meta">(${esc(g.players)} pro Team · ${inS&&inL?'Kurz + Lang':inL?'nur Langes Spiel':inS?'nur Kurzes Spiel':'in keinem Modus'})</span></h3><div>${g.rules}</div>`;
     if(g.mat&&g.mat.length)h+=`<div class="meta">🧰 ${g.mat.map(esc).join(' · ')}</div>`;
-    if(g.title==='Wer ist es?')h+='<div class="meta">Gesichter:</div>'+li(PROMIS_A.map(p=>esc(p[1])));
-    if(g.title==='Wer ist es? – Finale')h+='<div class="meta">Gesichter (Namen bitte prüfen):</div>'+li(PROMIS_B.map(p=>esc(p[1])));
-    if(g.title==='Schätzen')h+='<div class="meta">Aufgaben (Lösung):</div>'+li(SCHAETZ.map(s=>s.type==='angle'?'Winkel schätzen (zufällig erzeugt)':s.type==='grid'?'Fläche auf Kästchenpapier schätzen (zufällig erzeugt)':`${s.q} → <b>${s.a} ${esc(s.unit)}</b>`));
-    if(g.title==='Fehlersuche')h+='<div class="meta">8 Bilderrätsel vorhanden, 5 (kurz) bzw. 6 (lang) davon je Spiel, 45 Sekunden je Bild, die Lösung wird mit rotem Kreis gezeigt.</div>';
-    if(g.title==='Montagsmaler')h+='<div class="meta">Begriffe:</div><div>'+MALEN.map(esc).join(', ')+'</div>';
-    if(g.title==='Hin und her')h+='<div class="meta">Wissensfragen (dazu zufällige Kopfrechenaufgaben +, −, ×, ÷):</div>'+li(FACTS.map(f=>esc(f[0])+' → <b>'+esc(f[1])+'</b>'));
-    if(g.title==='Stirnraten')h+='<div class="meta">Begriffe:</div><div>'+STIRN.map(esc).join(', ')+'</div>';
-    if(g.title==='Kettenmathe')h+='<div class="meta">Die Rechenketten (5 Ketten mit 3 bis 7 Schritten) werden jedes Mal zufällig erzeugt.</div>';
-    if(g.title==='Salat')h+='<div class="meta">Wörter (6 davon werden zufällig gewählt):</div><div>'+SALAT.map(esc).join(', ')+'</div>';
+    const T=g.title;
+    if(T==='Wer ist es?')h+='<div class="meta">Gesichter in dieser Reihenfolge:</div>'+li(PROMIS_A.map(p=>esc(p[1])));
+    if(T==='Wer ist es? – Finale')h+='<div class="meta">Gesichter in dieser Reihenfolge (Namen bitte prüfen):</div>'+li(PROMIS_B.map(p=>esc(p[1])));
+    if(T==='Flaggen-Duell')h+='<div class="meta">Die 8 Flaggen in dieser Reihenfolge:</div>'+li(FLAGS.slice(0,8).map(f=>`<svg viewBox="0 0 30 20" width="36" height="24" style="vertical-align:middle;margin-right:.5rem">${f[1]}</svg>${esc(f[0])}`));
+    if(T==='Schätzen')h+='<div class="meta">Aufgaben mit Lösung (Kurzes Spiel: Nr. 2, 3, 4, 8 · Langes Spiel: Nr. 2, 3, 4, 5, 6, 8):</div>'+li(SCHAETZ.map((s,i)=>`<b>${i+1}.</b> `+(s.type==='angle'?`Winkel schätzen (gezeichnet sind ${s.a}°) → <b>${s.a}°</b>`:s.type==='grid'?`Fläche auf Kästchenpapier (L-Figur ${s.W}×${s.H} ohne ${s.w}×${s.h}) → <b>${s.W*s.H-s.w*s.h} Kästchen</b>`:`${s.q} → <b>${s.a} ${esc(s.unit)}</b>`)));
+    if(T==='Fehlersuche')h+='<div class="meta">Bilder in fester Reihenfolge (Kurzes Spiel: Bild 1–5, Langes Spiel: Bild 1–6). Links Rätsel, rechts Lösung mit rotem Kreis:</div>'+li([1,2,3,4,5,6,7,8].map(i=>'Bild '+i+': <img src="schlag-den-gegner/fehler/'+(2*i-1)+'.jpg" style="height:7rem;vertical-align:middle;border-radius:.4rem"> <img src="schlag-den-gegner/fehler/'+(2*i)+'.jpg" style="height:7rem;vertical-align:middle;border-radius:.4rem">'));
+    if(T==='Montagsmaler')h+='<div class="meta">Begriffe der 4 Runden in dieser Reihenfolge:</div><div>'+MALEN.slice(0,4).map(esc).join(', ')+'</div>';
+    if(T==='Hin und her')h+='<div class="meta">Fragen in dieser Reihenfolge (nach der letzten geht es von vorn los):</div>'+li(HQ.map(q=>esc(q[0])+' → <b>'+esc(q[1])+'</b>'));
+    if(T==='Stirnraten')h+='<div class="meta">Begriffe in dieser Reihenfolge (nach jedem ✔ oder Überspringen kommt der nächste):</div><div>'+STIRN.map(esc).join(', ')+'</div>';
+    if(T==='Kettenmathe')h+='<div class="meta">Die 5 Ketten:</div>'+li(CHAINS.map((c,i)=>`Kette ${i+1}: ${c.start} ${c.list.map(([o,n])=>o+' '+n).join(' ')} → <b>${c.result}</b>`));
+    if(T==='Salat')h+='<div class="meta">Wörter (so erscheinen die Buchstaben → Lösung):</div>'+li(SALAT.slice(0,6).map(w=>scrWord(w)+' → <b>'+esc(w)+'</b>'));
+    if(T==='Wortkette')h+='<div class="meta">Startwörter der Reihe nach: Schule, Apfel, Tisch, Hund, Sonne, Katze …</div>';
     h+='</div>';
   });
   $('infoBody').innerHTML=h;
