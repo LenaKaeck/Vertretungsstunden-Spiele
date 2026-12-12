@@ -60,9 +60,9 @@ h1,h2,h3{font-family:var(--head);margin:0;letter-spacing:.03em}
 /* Das Schild dreht sich beim Auftauchen, beim Start der Show und dann immer wieder von selbst */
 #scrTitle .logo{animation:logoIn 2s cubic-bezier(.2,.9,.3,1) both,idleSpin 7s 3s infinite}
 #scrTitle .logo.spin{animation:spinOnce 2.6s ease-in-out both,idleSpin 7s 3.2s infinite}
-@keyframes logoIn{from{transform:perspective(100rem) rotateY(1080deg) scale(.1);opacity:0}to{transform:none;opacity:1}}
-@keyframes spinOnce{from{transform:none}to{transform:perspective(100rem) rotateY(1440deg)}}
-@keyframes idleSpin{0%,65%{transform:perspective(100rem) rotateY(0)}100%{transform:perspective(100rem) rotateY(360deg)}}
+@keyframes logoIn{from{transform:perspective(100rem) rotateY(1080deg) scale(.1);opacity:0}to{transform:perspective(100rem) rotateY(0deg) scale(1);opacity:1}}
+@keyframes spinOnce{from{transform:perspective(100rem) rotateY(0deg) scale(1)}to{transform:perspective(100rem) rotateY(1440deg) scale(1)}}
+@keyframes idleSpin{0%,65%{transform:perspective(100rem) rotateY(0deg) scale(1)}100%{transform:perspective(100rem) rotateY(360deg) scale(1)}}
 .tagline{font-family:var(--head);font-size:2.6rem;color:var(--gold);text-shadow:0 .2rem 0 #000;min-height:1.3em}
 .fade{animation:fadeUp .8s both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(1.2rem)}to{opacity:1;transform:none}}
