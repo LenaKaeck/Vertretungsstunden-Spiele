@@ -723,7 +723,7 @@ function promisGame(list,mode){
         if(mode==='blur'){let b=26;img.style.filter=`blur(${b}px)`;
           const id=ctx.every(()=>{b=Math.max(0,b-26/240);img.style.filter=b>0?`blur(${b}px)`:'none';if(b<=0)clearInterval(id)},100);return()=>clearInterval(id)}
         const tl=el('div','tiles');const tiles=[];for(let k=0;k<60;k++){const t=el('i');tiles.push(t);tl.append(t)}pic.append(tl);
-        const order=shuffle(tiles);let k=0;
+        const order=tiles.map((_,q)=>tiles[(q*37+11)%60]);let k=0;
         const id=ctx.every(()=>{if(k<order.length)order[k++].classList.add('gone');else clearInterval(id)},420);return()=>clearInterval(id);
       },
       reveal:(i,a)=>{const pic=a.querySelector('.pic');if(!pic)return;const img=pic.querySelector('img');img.style.filter='none';const tl=pic.querySelector('.tiles');if(tl)tl.remove();pic.append(el('div','cap',esc(items[i][1])))}
