@@ -78,6 +78,47 @@ h1,h2,h3{font-family:var(--head);margin:0;letter-spacing:.03em}
 .mode span{font-size:1.15rem;color:var(--muted)}
 .mode.on{border-color:var(--gold);background:rgba(255,210,31,.18);box-shadow:0 0 2rem rgba(255,210,31,.4)}
 .mode.on b{color:var(--gold)}
+.setrow{display:grid;grid-template-columns:1fr 1.7fr;gap:1.6rem;width:100%;max-width:70rem}
+.sbox{background:var(--card);border:.2rem solid var(--line);border-radius:1.2rem;padding:.6rem .9rem;display:flex;flex-direction:column;gap:.45rem;font-size:1.05rem;font-weight:700;text-align:left}
+.sbox h4{font-family:var(--head);font-size:1.25rem;color:var(--gold);font-weight:400}
+.sbox .row{display:flex;gap:.5rem;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:.3rem}
+.chip{background:rgba(0,0,0,.35);border-radius:.7rem;padding:.05em .5em;font-size:.95rem;white-space:nowrap}
+.chip.fin{background:rgba(255,210,31,.25)}
+.chip.off{opacity:.35;text-decoration:line-through}
+.chip.pick{cursor:pointer;border:.12rem solid transparent}
+.chip.pick:hover{border-color:var(--gold)}
+.mrow{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;align-items:center}
+.mrow label{display:flex;gap:.4rem;align-items:center;font-size:1.2rem;cursor:pointer}
+.mbox .keybox{font-family:var(--led);font-size:1.8rem;background:rgba(0,0,0,.45);border-radius:.8rem;padding:.1em .6em;min-width:7rem;display:inline-block}
+.mbox.wide{max-width:min(92vw,64rem);max-height:92vh;overflow:auto}
+.btn.ghost.tiny{font-size:1rem;padding:.2em .7em}
+.peek{margin-top:.4rem;font-size:1.1rem;color:var(--muted)}
+.peek b{color:var(--gold);font-size:1.3em}
+.peek.abs{position:absolute;right:.4rem;bottom:.2rem;margin:0;z-index:3;background:rgba(0,0,0,.55);border-radius:.8rem;padding:.1em .5em}
+#gStage.bzs.ext{grid-template-columns:5.5rem minmax(0,1fr) 5.5rem}
+.ext .buzz{pointer-events:none;box-shadow:inset 0 0 0 .3rem rgba(255,255,255,.35)}
+.ext .buzz .bi{font-size:2.6rem}.ext .buzz .bn,.ext .buzz .bk{display:none}
+.ext .buzz.hit .bn{display:block;position:absolute;writing-mode:vertical-rl;font-size:1.3rem}
+.fruit{background:#fff;color:#222;border-radius:1.4rem;border:.3rem solid var(--tc);padding:.6rem 1rem;min-width:11rem;min-height:12rem;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:3rem;line-height:1.15;box-shadow:0 .4rem 1.2rem rgba(0,0,0,.5);animation:popIn .3s both}
+.fruit small{font-size:.5em;color:#555;font-weight:800}
+.hgbox{display:flex;gap:2rem;justify-content:center;align-items:center}
+.hgbox .pile{display:flex;flex-direction:column;align-items:center;gap:.3rem}
+.hgbox .pile h3{font-size:1.4rem}
+.mg{display:grid;grid-template-columns:repeat(6,1fr);gap:.5rem;width:min(60rem,94%)}
+.mg span{background:#fff;border-radius:1rem;font-size:4.4rem;text-align:center;line-height:1.25;box-shadow:0 .2rem .6rem rgba(0,0,0,.5)}
+.wheelbox{position:relative;display:flex;flex-direction:column;align-items:center}
+.wheelbox svg{width:min(26rem,40vh);height:min(26rem,40vh)}
+.wheelbox .ptr{position:absolute;top:-.6rem;left:50%;transform:translateX(-50%);font-size:2.6rem;z-index:2;filter:drop-shadow(0 .2rem 0 #000)}
+.guess{display:flex;gap:2rem;justify-content:center}
+.guess .g{background:var(--tc);border-radius:1.2rem;padding:.4rem 1rem;display:flex;flex-direction:column;align-items:center;gap:.3rem}
+.guess .g b{font-family:var(--head);font-size:3rem;line-height:1}
+.stm{background:rgba(0,0,0,.35);border-radius:1.2rem;padding:.5rem 1.2rem;font-size:2rem;font-weight:800;text-align:left;max-width:52rem;width:100%}
+.stm.ok{background:#16a34a}
+.stm span{font-family:var(--head);color:var(--gold);margin-right:.6rem}
+.zt{display:grid;grid-template-columns:1fr 1fr;gap:.4rem 3rem;font-size:2.1rem;font-weight:800}
+.zt div{background:rgba(0,0,0,.35);border-radius:.8rem;padding:.1em .7em}
+.zt i{font-style:normal;font-family:var(--head);color:var(--gold);margin-right:.5rem}
 .teams2{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;width:100%;max-width:70rem}
 .tbox{background:var(--card);border:.25rem solid var(--line);border-radius:1.6rem;padding:1.4rem;display:flex;flex-direction:column;gap:1.2rem}
 .tbox.t0{border-color:var(--c0)} .tbox.t1{border-color:var(--c1)}
@@ -325,6 +366,7 @@ h1,h2,h3{font-family:var(--head);margin:0;letter-spacing:.03em}
       <div class="tbox t1"><input type="text" id="in1" maxlength="22" aria-label="Name Team 2"><div class="swatches" id="sw1"></div></div>
     </div>
     <div class="modes" id="modes"></div>
+    <div class="setrow" id="setrow"></div>
     <button class="btn gold big" id="btnGo">Los geht's! 🎬</button>
   </section>
 
@@ -384,10 +426,18 @@ const PAL=['#2a8cff','#ff4d4d','#22c55e','#f59e0b','#a855f7','#14b8a6','#ec4899'
 let NGAMES=18, TOTAL=171, WIN_PTS=86;   // Spiel n gibt n Punkte, wie bei der Show (wird unten aus der Spielzahl berechnet)
 
 /* ============ Zustand ============ */
-function fresh(){return {names:['Team Blau','Team Rot'],cols:[0,1],scores:[0,0],results:{},history:[],sound:true,decider:false,started:false,mode:'long',runMode:null}}
+function fresh(){return {names:['Team Blau','Team Rot'],cols:[0,1],scores:[0,0],results:{},history:[],sound:true,decider:false,started:false,mode:'long',runMode:null,lineups:{}}}
 let S=fresh();
-try{const j=JSON.parse(localStorage.getItem('sdg-state3')||'null');if(j&&j.names)S=Object.assign(fresh(),j)}catch(e){}
-function save(){try{localStorage.setItem('sdg-state3',JSON.stringify(S))}catch(e){}}
+try{const j=JSON.parse(localStorage.getItem('sdg-state4')||'null');if(j&&j.names)S=Object.assign(fresh(),j)}catch(e){}
+function save(){try{localStorage.setItem('sdg-state4',JSON.stringify(S))}catch(e){}}
+/* Einstellungen, die auch nach „Neue Show“ bleiben: Buzzer-Tasten und ausgeschlossene Spiele */
+let PREF={buzz:'screen',keys:['',''],keyNames:['',''],single:false,excl:[]};
+try{const j=JSON.parse(localStorage.getItem('sdg-pref1')||'null');if(j)PREF=Object.assign(PREF,j)}catch(e){}
+function savePref(){try{localStorage.setItem('sdg-pref1',JSON.stringify(PREF))}catch(e){}}
+/* Eigener Buzzer aktiv? (zwei Buzzer, oder ein Buzzer, dann wählt die Lehrkraft das Team) */
+const extBuzz=()=>PREF.buzz==='ext'&&!!PREF.keys[0]&&(PREF.single||!!PREF.keys[1]);
+const bzsCls=multi=>'bzs'+(extBuzz()&&!(PREF.single&&multi)?' ext':'');
+function keyLabel(e){const c=e.code||'';if(c==='Space')return 'Leertaste';if(c==='Enter'||c==='NumpadEnter')return 'Enter';if(/^Key/.test(c))return c.slice(3);if(/^Digit/.test(c))return c.slice(5);if(/^Numpad/.test(c))return 'Num '+c.slice(6);return e.key&&e.key.length>1?e.key:(e.key||c).toUpperCase()}
 const tn=i=>esc(S.names[i]);
 const tc=i=>`<span style="color:var(--c${i});filter:brightness(1.5)">${tn(i)}</span>`;
 function applyColors(){document.documentElement.style.setProperty('--c0',PAL[S.cols[0]]);document.documentElement.style.setProperty('--c1',PAL[S.cols[1]])}
@@ -427,7 +477,7 @@ function cfStep(){cx.clearRect(0,0,cv.width,cv.height);parts.forEach(p=>{p.x+=p.
 addEventListener('resize',()=>{fitCv();if(CUR)CUR.fits.forEach(f=>f())});fitCv();
 
 /* ============ Dialoge ============ */
-function ask(text,yes,no){const m=$('mbox');m.innerHTML='<div>'+text+'</div>';const r=el('div','row');r.append(btn('Ja','gold',()=>{$('modal').classList.remove('on');yes&&yes()}),btn('Nein','',()=>{$('modal').classList.remove('on');no&&no()}));m.append(r);$('modal').classList.add('on')}
+function ask(text,yes,no){const m=$('mbox');m.className='mbox';m.innerHTML='<div>'+text+'</div>';const r=el('div','row');r.append(btn('Ja','gold',()=>{$('modal').classList.remove('on');yes&&yes()}),btn('Nein','',()=>{$('modal').classList.remove('on');no&&no()}));m.append(r);$('modal').classList.add('on')}
 function toast(html,ms,cb){$('tbox').innerHTML=html;$('toast').classList.add('on');setTimeout(()=>{$('toast').classList.remove('on');cb&&cb()},ms)}
 
 /* ============ Bildschirme ============ */
@@ -465,8 +515,57 @@ function buildSetup(){
     PAL.forEach((c,ci)=>{const s=el('div','sw'+(S.cols[t]===ci?' on':'')+(S.cols[1-t]===ci?' off':''));s.style.background=c;s.onclick=()=>{S.cols[t]=ci;applyColors();buildSetup()};box.append(s)});
   }
   const mb=$('modes');mb.innerHTML='';
-  ['short','long'].forEach(m=>{const st=modeStats(m);const b=el('button','mode'+(S.mode===m?' on':''),`<b>${m==='short'?'⚡':'🏆'} ${MODES[m].name}</b><span>${MODES[m].time} reine Spielzeit</span><span>${st.n} Spiele · ${st.total} Punkte insgesamt · Sieg ab ${st.win}</span>`);b.onclick=()=>{S.mode=m;setMode(m);buildSetup()};mb.append(b)});
+  ['short','long'].forEach(m=>{const st=modeStats(m);const b=el('button','mode'+(S.mode===m?' on':''),`<b>${m==='short'?'⚡':'🏆'} ${MODES[m].name}</b><span>${MODES[m].time} reine Spielzeit · ${st.n} Spiele · Sieg ab ${st.win} von ${st.total} Punkten</span>`);b.onclick=()=>{S.mode=m;setMode(m);save();buildSetup()};mb.append(b)});
+  // Buzzer und Spielauswahl
+  const sr=$('setrow');sr.innerHTML='';
+  const bx=el('div','sbox');bx.innerHTML=`<h4>🔔 Buzzer</h4><div>${extBuzz()?(PREF.single?`Ein eigener Buzzer (Taste ${esc(PREF.keyNames[0])})`:`Zwei eigene Buzzer (${esc(PREF.keyNames[0])} und ${esc(PREF.keyNames[1])})`):'Buzzer auf dem Bildschirm'}</div>`;
+  bx.append(btn('⚙ Buzzer einstellen','small',openBuzzSettings));
+  const lx=el('div','sbox');lx.innerHTML=`<h4>🎲 Spiele dieser Show (${GAMES.length})</h4>`;
+  const ch=el('div','chips');GAMES.forEach(g=>ch.append(el('span','chip'+(g.id===GAMES.length?' fin':''),`${g.icon} ${esc(g.title)}`)));lx.append(ch);
+  const lr=el('div','row');
+  lr.append(btn('🎲 Neu mischen','small',()=>{const go=()=>{reshuffle();buildSetup()};Object.keys(S.results).length?ask('Neu mischen startet eine neue Show – der Spielstand geht verloren. Fortfahren?',go):go()}),
+    btn('🧰 Material','small',()=>openInfo('mat')),btn('🚫 Spiele ausschließen','small',openExclude));
+  lx.append(lr);
+  sr.append(bx,lx);
 }
+function reshuffle(){delete S.lineups[S.mode];const n=S.names,c=S.cols,so=S.sound,m=S.mode,l=S.lineups;S=fresh();S.names=n;S.cols=c;S.sound=so;S.mode=m;S.lineups=l;setMode(m);save()}
+function openExclude(){
+  const m=$('mbox');m.className='mbox wide';m.innerHTML='<div>🚫 Welche Spiele sollen <u>nicht</u> vorkommen?<br><small style="font-weight:600;color:var(--muted)">Tippen zum Aus-/Einschließen. Gilt beim nächsten „Neu mischen“. 🧰 = braucht Material.</small></div>';
+  const wrap=el('div','chips');wrap.style.justifyContent='center';
+  ALL.filter(g=>g.title!==FINALE).forEach(g=>{const c=el('span','chip pick'+(PREF.excl.includes(g.title)?' off':''),`${g.icon} ${esc(g.title)}${g.mat&&g.mat.length?' 🧰':''}`);
+    c.onclick=()=>{const i=PREF.excl.indexOf(g.title);if(i>=0)PREF.excl.splice(i,1);else PREF.excl.push(g.title);c.classList.toggle('off');savePref()};wrap.append(c)});
+  const r=el('div','row');r.append(btn('🎲 Neu mischen','gold small',()=>{$('modal').classList.remove('on');ask('Neu mischen startet eine neue Show. Fortfahren?',()=>{reshuffle();buildSetup()})}),btn('Fertig','small',()=>{$('modal').classList.remove('on');buildSetup()}));
+  m.append(wrap,r);$('modal').classList.add('on');
+}
+function openBuzzSettings(){
+  const m=$('mbox');m.className='mbox wide';
+  function draw(){
+    m.innerHTML='<div>🔔 Buzzer einstellen</div>';
+    const r1=el('div','mrow');
+    [['screen','Auf dem Bildschirm'],['ext','Eigener Buzzer (USB / Bluetooth)']].forEach(([v,t])=>{const l=el('label','',`<input type="radio" name="bm" ${PREF.buzz===v?'checked':''}> ${t}`);l.querySelector('input').onchange=()=>{PREF.buzz=v;savePref();draw()};r1.append(l)});
+    m.append(r1);
+    if(PREF.buzz==='ext'){
+      const r2=el('div','mrow');
+      [[false,'Zwei Buzzer (einer pro Team)'],[true,'Ein Buzzer (Lehrkraft wählt das Team)']].forEach(([v,t])=>{const l=el('label','',`<input type="radio" name="bn" ${PREF.single===v?'checked':''}> ${t}`);l.querySelector('input').onchange=()=>{PREF.single=v;savePref();draw()};r2.append(l)});
+      m.append(r2);
+      const learn=(i)=>{const b=m.querySelector('#kb'+i);b.textContent='… jetzt Buzzer drücken …';LEARN=e=>{
+          if(e.key==='Escape'){LEARN=null;draw();return}
+          if(!PREF.single&&i===1&&e.code===PREF.keys[0]){b.textContent='Gleiche Taste wie Buzzer 1! Bitte anderen Buzzer drücken …';return}
+          PREF.keys[i]=e.code;PREF.keyNames[i]=keyLabel(e);savePref();LEARN=null;draw()}};
+      const n=PREF.single?1:2;
+      for(let i=0;i<n;i++){
+        const row=el('div','mrow',`<span>${PREF.single?'Buzzer':'Buzzer für '+tn(i)}:</span><span class="keybox" id="kb${i}">${PREF.keys[i]?esc(PREF.keyNames[i]):'– noch nicht angelernt –'}</span>`);
+        row.append(btn('Anlernen','small',()=>learn(i)));m.append(row);
+      }
+      m.append(el('div','hint',`Der Buzzer wird wie eine Taste behandelt (die meisten USB-Buzzer sind Tastaturen). Auf „Anlernen“ klicken, dann den Buzzer drücken. Die Bildschirm-Buzzer werden dann klein und dienen nur noch als Anzeige. Zum Testen den Buzzer jetzt drücken: <b id="kt" style="color:var(--gold)"></b>`));
+    }
+    const r=el('div','row');r.append(btn('Fertig','gold small',()=>{LEARN=null;TESTKEY=null;$('modal').classList.remove('on');buildSetup()}));m.append(r);
+    TESTKEY=e=>{const t=m.querySelector('#kt');if(!t||PREF.buzz!=='ext')return;if(e.code===PREF.keys[0])t.textContent=PREF.single?'✔ Buzzer erkannt':'✔ '+S.names[0];else if(!PREF.single&&e.code===PREF.keys[1])t.textContent='✔ '+S.names[1]};
+  }
+  draw();$('modal').classList.add('on');
+}
+let TESTKEY=null;
+addEventListener('keydown',e=>{if(TESTKEY&&$('modal').classList.contains('on'))TESTKEY(e)});
 $('btnGo').onclick=()=>{
   S.names=[$('in0').value.trim()||'Team 1',$('in1').value.trim()||'Team 2'];
   if(S.names[0]===S.names[1])S.names[1]+=' 2';
@@ -474,7 +573,7 @@ $('btnGo').onclick=()=>{
     ask('Es gibt noch einen laufenden Spielstand. Weiterspielen?',()=>enterHub(),()=>{resetKeep();enterHub()});
   } else {if(S.runMode&&S.runMode!==S.mode)resetKeep();enterHub()}
 };
-function resetKeep(){const n=S.names,c=S.cols,so=S.sound,m=S.mode;S=fresh();S.names=n;S.cols=c;S.sound=so;S.mode=m;setMode(m);save()}
+function resetKeep(){const n=S.names,c=S.cols,so=S.sound,m=S.mode;S=fresh();S.names=n;S.cols=c;S.sound=so;S.mode=m;setMode(m);save()}   // neue Show = neue zufällige Spielauswahl
 function enterHub(){S.started=true;S.runMode=S.mode;save();stopIntro(true);applyColors();sfx.start();renderSB();renderHub();show('scrHub')}
 
 /* ============ Übersicht ============ */
@@ -515,7 +614,13 @@ $('btnFinish').onclick=()=>ask('Show jetzt beenden und den Sieger ermitteln?',()
 
 /* ============ Spielrahmen ============ */
 let CUR=null;
-addEventListener('keydown',e=>{if(CUR&&CUR.key&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))CUR.key(e)});
+let LEARN=null;   // Anlern-Modus: bekommt die nächste gedrückte Taste
+addEventListener('keydown',e=>{
+  if(LEARN){e.preventDefault();LEARN(e);return}
+  const learned=e.code&&PREF.keys.includes(e.code);
+  if(learned&&PREF.buzz==='ext'&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))e.preventDefault();   // der Buzzer soll keine Knöpfe „drücken“
+  if(CUR&&CUR.key&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))CUR.key(e)});
+addEventListener('keyup',e=>{if(LEARN||(e.code&&PREF.keys.includes(e.code)&&PREF.buzz==='ext'))e.preventDefault()});
 function openGame(id){
   const gm=GAMES.find(g=>g.id===id);leaveGame();
   show('scrGame');
@@ -600,23 +705,35 @@ function Timer(ctx,secs,onEnd){
   draw();return api;
 }
 /* Buzzer links und rechts: die Kinder tippen selbst auf die Tafel (oder Taste A / L) */
+function pickTeam(cb,cancel){
+  const m=$('mbox');m.className='mbox';m.innerHTML='<div>🔔 Wer war zuerst?</div>';const r=el('div','row');
+  [0,1].forEach(t=>{const x=btn(S.names[t],'big',()=>{$('modal').classList.remove('on');cb(t)});x.style.background='var(--c'+t+')';r.append(x)});
+  m.append(r,btn('↺ Zählt nicht','ghost small',()=>{$('modal').classList.remove('on');cancel&&cancel()}));$('modal').classList.add('on');
+}
 function Buzzers(ctx,onBuzz,opt){
   opt=opt||{};let open=false,locked=[false,false];
+  const ext=extBuzz()&&!(PREF.single&&opt.multi);   // bei Tipp-Spielen braucht jedes Team seinen eigenen Buzzer
+  const single=ext&&PREF.single;
   const b=[0,1].map(t=>{const x=el('button','buzz off'+(opt.gas?' gas':''));x.style.setProperty('--tc','var(--c'+t+')');
     x.innerHTML=`<span class="bi">${opt.icon||'🔔'}</span><span class="bn">${tn(t)}</span><span class="bk">Taste ${t?'L':'A'}</span>`;
     x.addEventListener('pointerdown',e=>{e.preventDefault();press(t)});return x});
   function press(t){if(!open||locked[t])return;if(!opt.multi){open=false}sfx.buzzer(t);if(opt.multi){onBuzz(t);return}
     refresh();b[t].classList.add('hit');b.forEach((x,k)=>{if(k!==t)x.classList.add('off')});onBuzz(t)}
+  function pressSingle(){if(!open)return;open=false;sfx.buzzer(0);pickTeam(t=>{open=true;if(locked[t])return;press(t)},()=>{open=true})}
   function refresh(){b.forEach((x,t)=>{x.classList.remove('hit');x.classList.toggle('off',!open||locked[t])})}
-  ctx.key=e=>{const k=e.key.toLowerCase();if(k==='a')press(0);else if(k==='l')press(1)};
+  ctx.key=e=>{if(e.repeat&&!opt.multi)return;
+    if(ext){const c=e.code;if(single){if(c===PREF.keys[0]){pressSingle();return}}else{if(c===PREF.keys[0]){press(0);return}if(c===PREF.keys[1]){press(1);return}}}
+    const k=(e.key||'').toLowerCase();if(k==='a')press(0);else if(k==='l')press(1)};
   return {els:b,open(){open=true;refresh()},close(){open=false;refresh()},lockOut(t){locked[t]=true},reset(){locked=[false,false];open=false;refresh()},allLocked(){return locked[0]&&locked[1]},press};
 }
+/* Kleiner „Lösung für die Lehrkraft“-Knopf unter einer Aufgabe */
+function peek(area,text,abs){const w=el('div','peek'+(abs?' abs':''));const b=btn('🔒 Lösung (Lehrkraft)','ghost tiny',()=>{w.innerHTML=`Lösung: <b>${text}</b>`});w.append(b);area.append(w)}
 function fitInto(ctx,host,box,img){const f=()=>{if(!img.naturalWidth)return;const s=Math.min(host.clientWidth/img.naturalWidth,host.clientHeight/img.naturalHeight);box.style.width=Math.floor(img.naturalWidth*s)+'px';box.style.height=Math.floor(img.naturalHeight*s)+'px'};img.onload=f;ctx.fits.push(f);f()}
 function fitSquare(ctx,host,box){host.style.overflow='hidden';const f=()=>{box.style.width='0px';box.style.height='0px';const s=Math.floor(Math.min(host.clientWidth,host.clientHeight))-4;box.style.width=s+'px';box.style.height=s+'px'};ctx.fits.push(f);requestAnimationFrame(f);ctx.after(f,200)}
 
 /* Rundenmotor. cfg: n, secs, buzz, begin/reveal/ready, auto, only, both, noBegin */
 function rounds(ctx,cfg){
-  const st=ctx.stage;st.innerHTML='';st.className=cfg.buzz?'bzs':'';
+  const st=ctx.stage;st.innerHTML='';st.className=cfg.buzz?bzsCls():'';
   const mid=el('div','mid'),tally=ctx.tally(),top=el('div','rtop'),topTxt=el('span'),area=el('div','rarea'),msg=el('div','bzmsg'),ctl=el('div','rctl');
   top.append(topTxt);mid.append(tally,top,area,msg,ctl);
   let bz=null;
@@ -646,15 +763,16 @@ function rounds(ctx,cfg){
     msg.innerHTML=`🔔 ${tc(t)} <span style="font-size:.7em;color:var(--muted)">${esc(cfg.buzzHint||'Antwort nennen!')}</span>`;
     ctl.innerHTML='';
     ctl.append(btn('✔ Richtig','gold big',()=>reveal(t)),btn('✘ Falsch','big',()=>{
+      if(cfg.blame){sfx.wrong();reveal(1-t,`✘ ${tc(t)} war falsch – Punkt für ${tc(1-t)}!`);return}
       sfx.wrong();bz.lockOut(t);msg.innerHTML=`✘ ${tc(t)} war falsch – ${tc(1-t)} darf noch!`;
       if(bz.allLocked()){reveal(-1)}else{bz.open();if(timer&&timer.left>0)timer.start();revealBtn()}}));
   }
-  function reveal(w){
+  function reveal(w,txt){
     if(timer)timer.stop();if(cleanup){cleanup();cleanup=null}
     if(bz)bz.close();
     cfg.reveal(i,area);ctl.innerHTML='';
     if(cfg.buzz){
-      msg.innerHTML=w>=0?`✔ Punkt für ${tc(w)}!`:'Keiner hat es gewusst.';
+      msg.innerHTML=txt||(w>=0?`✔ Punkt für ${tc(w)}!`:'Keiner hat es gewusst.');
       if(w>=0){pts[w]++;sfx.ding();ctx.setScore(pts,false)}else sfx.wrong();
       ctl.append(btn(i+1>=cfg.n?'Fertig ▶':'Weiter ▶','gold big',()=>{i++;if(i>=cfg.n)end();else ready()}));return;
     }
@@ -718,7 +836,7 @@ function promisGame(list,mode){
     rounds(ctx,{n:items.length,buzz:true,buzzHint:'Wer ist es?',
       ready:(i,a)=>{a.innerHTML=`<div class="huge">🕵️❓</div><div class="hint">${mode==='blur'?'Das Bild wird langsam scharf.':'Die Kacheln verschwinden nach und nach.'} Wer zuerst buzzert und richtig rät, bekommt den Punkt!</div>`},
       begin:(i,a)=>{
-        a.innerHTML='';const pic=el('div','pic');const img=new Image();img.alt='Wer ist es?';pic.append(img);a.append(pic);
+        a.innerHTML='';const pic=el('div','pic');const img=new Image();img.alt='Wer ist es?';pic.append(img);a.append(pic);peek(a,esc(items[i][1]),true);
         fitInto(ctx,a,pic,img);img.src=IMG+'promis/'+items[i][0]+'.jpg';
         if(mode==='blur'){let b=26;img.style.filter=`blur(${b}px)`;
           const id=ctx.every(()=>{b=Math.max(0,b-26/240);img.style.filter=b>0?`blur(${b}px)`:'none';if(b<=0)clearInterval(id)},100);return()=>clearInterval(id)}
@@ -815,7 +933,7 @@ GAMES.push({id:4,title:'Fehlersuche',icon:'🔍',players:'3 Spieler',rules:'Vier
   const ids=[1,2,3,4,5,6,7,8].slice(0,S.mode==='short'?5:6);
   rounds(ctx,{n:ids.length,secs:45,buzz:true,buzzHint:'Erklärt den Unterschied!',beginLabel:'▶ Bild zeigen',
     ready:(i,a)=>{a.innerHTML='<div class="huge">🔍</div><div class="hint">Welches der vier Bilder ist anders – und was?</div>'},
-    begin:(i,a)=>{a.innerHTML='';const pic=el('div','pic');const img=new Image();pic.append(img);a.append(pic);fitInto(ctx,a,pic,img);img.src=`${IMG}fehler/${ids[i]*2-1}.jpg`},
+    begin:(i,a)=>{a.innerHTML='';const pic=el('div','pic');const img=new Image();pic.append(img);a.append(pic);fitInto(ctx,a,pic,img);img.src=`${IMG}fehler/${ids[i]*2-1}.jpg`;let sol=false;const w=el('div','peek abs');w.append(btn('🔒 Lösung ansehen / verstecken (Lehrkraft)','ghost tiny',()=>{sol=!sol;img.src=`${IMG}fehler/${ids[i]*2-(sol?0:1)}.jpg`}));a.append(w)},
     reveal:(i,a)=>{const img=a.querySelector('img');if(img)img.src=`${IMG}fehler/${ids[i]*2}.jpg`}
   });
 }});
@@ -847,7 +965,7 @@ GAMES.push({id:5,title:'Bottle Flip',icon:'🍼',players:'2 Spieler',mat:['2 Pla
 /* 6: Turbo-Rennen (neu) */
 const CAR=c=>`<svg viewBox="0 0 120 50"><path d="M5 34 L12 22 L36 20 L48 8 L82 8 L96 20 L114 24 L116 36 L5 36 Z" fill="${c}" stroke="#fff" stroke-width="3"/><path d="M50 12 L80 12 L90 20 L44 20 Z" fill="#cfe8ff"/><circle cx="30" cy="38" r="9" fill="#111" stroke="#fff" stroke-width="3"/><circle cx="92" cy="38" r="9" fill="#111" stroke="#fff" stroke-width="3"/></svg>`;
 GAMES.push({id:6,title:'Turbo-Rennen',icon:'🏎️',players:'1 Spieler',rules:'Zwei Rennautos, zwei Gaspedale! Wartet an der Ampel – <b>erst bei Grün</b> darf getippt werden. Wer zu früh tippt, wird zurückgesetzt. Jeder Tipp bringt das Auto ein Stück voran. Wer zuerst im Ziel ist, gewinnt das Rennen. Gespielt wird „Best of 3“.',run:ctx=>{
-  const st=ctx.stage;st.innerHTML='';st.className='bzs';
+  const st=ctx.stage;st.innerHTML='';st.className=bzsCls(true);
   const mid=el('div','mid'),tally=ctx.tally(),lights=el('div','lights'),lanes=el('div','lanes'),msg=el('div','bzmsg'),ctl=el('div','rctl');
   lights.innerHTML='<i></i><i></i><i></i>';
   const cars=[],pos=[0,0];
@@ -909,7 +1027,7 @@ GAMES.push({id:8,title:'Merkduell',icon:'🃏',players:'2 Spieler',rules:'Das kl
 /* 9: Hin und her – Tauziehen mit Buzzern */
 GAMES.push({id:9,title:'Hin und her',icon:'🪢',players:'3 Spieler',rules:'Das <b>Tauziehen-Quiz</b>: Es kommt eine Frage. Wer zuerst <b>buzzert</b> und richtig antwortet, zieht den Knoten ein Stück auf seine Seite. Wer den Knoten ganz zu sich zieht, gewinnt! Eine falsche Antwort sperrt den Buzzer für diese Frage.',run:ctx=>{
   const R=5;let pos=0,qi=0,over=false,qq=null;
-  const st=ctx.stage;st.innerHTML='';st.className='bzs';
+  const st=ctx.stage;st.innerHTML='';st.className=bzsCls();
   const mid=el('div','mid');
   const rope=el('div','rope');
   rope.innerHTML=`<div class="goal" style="--tc:var(--c0);left:0">${tn(0)}</div><div class="goal" style="--tc:var(--c1);right:0">${tn(1)}</div><div class="line"></div>`;
@@ -1026,7 +1144,7 @@ GAMES.push({id:12,title:'Kettenmathe',icon:'🔗',players:'3 Spieler',mat:['Zett
     ready:(i,a)=>{a.innerHTML=`<div class="huge">🔗</div><div class="hint">Kette ${i+1}: ${i+3} Rechenschritte. Wie schnell soll es gehen?</div>`;
       const sp=el('div','speed');[['langsam',4500],['mittel',3000],['schnell',2000]].forEach(([l,v])=>{const lb=el('label');lb.innerHTML=`<input type="radio" name="sp" ${v===ms?'checked':''}><span>${l}</span>`;lb.querySelector('input').onchange=()=>{ms=v};sp.append(lb)});a.append(sp)},
     begin:(i,a)=>{
-      const ch=makeChain(i+3);ctx.chainData=ch;a.innerHTML='';const disp=el('div','step',String(ch.start));a.append(disp);sfx.tick();
+      const ch=makeChain(i+3);ctx.chainData=ch;a.innerHTML='';const disp=el('div','step',String(ch.start));a.append(disp);peek(a,'= '+ch.result,true);sfx.tick();
       let k=0;const id=ctx.every(()=>{
         if(k<ch.list.length){const [o,n]=ch.list[k++];disp.className='step';void disp.offsetWidth;disp.textContent=o+' '+n;sfx.tick()}
         else{clearInterval(id);disp.textContent='= ?';sfx.ding()}
@@ -1065,7 +1183,7 @@ GAMES.push({id:14,title:'Salat',icon:'🥗',players:'3 Spieler',mat:['Zettel und
   const scr=scrWord;
   rounds(ctx,{n:ws.length,secs:45,buzz:true,buzzHint:'Welches Wort?',beginLabel:'▶ Salat zeigen',
     ready:(i,a)=>{a.innerHTML='<div class="huge">🥗</div><div class="hint">Aus den Buchstaben wird ein Wort. Welches?</div>'},
-    begin:(i,a)=>{a.innerHTML='';const l=el('div','letters');scr(ws[i]).split('').forEach((ch,k)=>{const s=el('span','',ch);s.style.animationDelay=(k*0.04)+'s';l.append(s)});a.append(l)},
+    begin:(i,a)=>{a.innerHTML='';const l=el('div','letters');scr(ws[i]).split('').forEach((ch,k)=>{const s=el('span','',ch);s.style.animationDelay=(k*0.04)+'s';l.append(s)});a.append(l);peek(a,esc(ws[i]),true)},
     reveal:(i,a)=>{a.append(el('div','answer',esc(ws[i])))}
   });
 }});
@@ -1093,7 +1211,7 @@ GAMES.push({id:0,title:'Flaggen-Duell',icon:'🚩',players:'3 Spieler',rules:'Ei
   const fl=FLAGS.slice(0,8);
   rounds(ctx,{n:fl.length,buzz:true,buzzHint:'Welches Land?',
     ready:(i,a)=>{a.innerHTML='<div class="huge">🚩❓</div><div class="hint">Welches Land gehört zu dieser Flagge?</div>'},
-    begin:(i,a)=>{a.innerHTML='';const pic=el('div','pic');pic.innerHTML=`<svg viewBox="0 0 30 20" style="width:100%;height:100%;display:block" preserveAspectRatio="none">${fl[i][1]}</svg>`;a.append(pic);
+    begin:(i,a)=>{a.innerHTML='';const pic=el('div','pic');pic.innerHTML=`<svg viewBox="0 0 30 20" style="width:100%;height:100%;display:block" preserveAspectRatio="none">${fl[i][1]}</svg>`;a.append(pic);peek(a,esc(fl[i][0]),true);
       const f=()=>{const s=Math.min(a.clientWidth/3,a.clientHeight/2);pic.style.width=Math.floor(3*s)+'px';pic.style.height=Math.floor(2*s)+'px'};ctx.fits.push(f);f()},
     reveal:(i,a)=>{const pic=a.querySelector('.pic');if(pic)pic.append(el('div','cap',esc(fl[i][0])))}
   });
@@ -1145,43 +1263,380 @@ GAMES.push({id:0,title:'Wortkette',icon:'⛓️',players:'3 Spieler',rules:'Ein 
   newRound();
 }});
 
-/* Reihenfolge der Show und Punktwerte (Spiel n = n Punkte) */
-const ORDER=['Wer ist es?','Käsekästchen','Schätzen','Fehlersuche','Bottle Flip','Turbo-Rennen','Flaggen-Duell','Montagsmaler','Merkduell','Hin und her','Becherturm','Basketball','Stirnraten','Wortkette','Kettenmathe','Kugel-Tausch','Salat','Wer ist es? – Finale'];
-/* Spielmodi: Welche Spiele gehören dazu und wie lange dauern sie ungefähr (Minuten, inkl. Regeln erklären)? */
-const ALL=GAMES.slice().sort((a,b)=>ORDER.indexOf(a.title)-ORDER.indexOf(b.title));
-const MODES={
-  short:{name:'Kurzes Spiel',time:'ca. 45 Minuten',list:{'Wer ist es?':6,'Schätzen':6,'Fehlersuche':6,'Bottle Flip':4,'Turbo-Rennen':3,'Flaggen-Duell':4,'Basketball':5,'Wortkette':5,'Wer ist es? – Finale':6}},
-  long:{name:'Langes Spiel',time:'höchstens 75 Minuten',list:{'Wer ist es?':5,'Schätzen':8,'Fehlersuche':7,'Bottle Flip':4,'Turbo-Rennen':3,'Flaggen-Duell':4,'Montagsmaler':5,'Merkduell':5,'Hin und her':6,'Becherturm':4,'Basketball':5,'Stirnraten':4,'Kettenmathe':6,'Wer ist es? – Finale':6}}
+/* ============================================================
+   NEUE SPIELE (Wissen, Gedächtnis, Geschick, Spaß)
+   ============================================================ */
+const FINALE='Wer ist es? – Finale';
+
+/* ---- Bausteine für Geschicklichkeitsspiele ---- */
+/* Versuche mit ✔ / ✘ (z. B. 10 Würfe) */
+function triesGame(ctx,cfg){
+  const tries=[[],[]];let max=cfg.n;
+  const st=ctx.stage;st.innerHTML='';
+  const wrap=el('div','bf');const cols=[];
+  for(let t=0;t<2;t++){
+    const c=el('div','col');c.style.setProperty('--tc','var(--c'+t+')');
+    c.innerHTML=`<h3>${tn(t)}</h3><div class="dots"></div><div class="cnt">0</div>`;
+    const r=el('div','row');
+    r.append(btn(cfg.yes||'✔ Treffer','small',()=>add(t,true)),btn(cfg.no||'✘ Daneben','small',()=>add(t,false)),btn('↶','small',()=>{tries[t].pop();draw()}));
+    c.append(r);cols.push(c);wrap.append(c);
+  }
+  const more=btn('➕ Zusatzversuch für beide','ghost small',()=>{max++;draw()});more.style.display='none';
+  st.append(el('div','rarea'));st.firstChild.append(wrap,more);
+  function add(t,v){if(tries[t].length>=max)return;tries[t].push(v);v?sfx.ding():sfx.wrong();draw()}
+  function draw(){
+    const sc=[0,1].map(t=>tries[t].filter(Boolean).length);
+    for(let t=0;t<2;t++){const d=cols[t].querySelector('.dots');d.innerHTML='';for(let k=0;k<max;k++){const s=el('span',tries[t][k]===true?'y':tries[t][k]===false?'n':'',tries[t][k]===true?'✔':tries[t][k]===false?'✘':'');d.append(s)}cols[t].querySelector('.cnt').textContent=sc[t]}
+    const fin=tries[0].length>=max&&tries[1].length>=max;
+    more.style.display=fin&&sc[0]===sc[1]?'':'none';
+    ctx.setScore(sc,fin&&sc[0]!==sc[1]);
+  }
+  draw();
+}
+/* Zählen, mit oder ohne Zeitlimit (z. B. 30 Sekunden Bilboquet). lower: wer weniger hat, gewinnt */
+function countGame(ctx,cfg){
+  const st=ctx.stage;st.innerHTML='';
+  const cnt=[0,0],done=[false,false],on=[false,false],tms=[null,null],els=[];
+  const wrap=el('div','bf');
+  function stopT(t){if(done[t])return;done[t]=true;on[t]=false;if(tms[t])tms[t].stop();sfx.ding();draw();if(done[0]&&done[1])ctx.setScore(cfg.lower?[-cnt[0],-cnt[1]]:cnt.slice(),true)}
+  for(let t=0;t<2;t++){
+    const c=el('div','col');c.style.setProperty('--tc','var(--c'+t+')');
+    c.innerHTML=`<h3>${tn(t)}</h3><div class="tmw" style="min-height:4.6rem;display:grid;place-items:center"></div><div class="cnt">0</div><div class="hint st" style="color:#fff"></div>`;
+    const r=el('div','row');
+    const plus=btn('＋1','gold',()=>{if(!done[t]&&(!cfg.secs||on[t])){cnt[t]++;sfx.tick();draw()}});
+    const minus=btn('−1','small',()=>{if(!done[t]&&cnt[t]>0){cnt[t]--;draw()}});
+    const go=btn(`▶ Start (${cfg.secs} s)`,'gold',()=>{if(on[t]||done[t])return;on[t]=true;sfx.start();const tm=Timer(ctx,cfg.secs,()=>stopT(t));tms[t]=tm;const w=c.querySelector('.tmw');w.innerHTML='';w.append(tm.el);tm.start();draw()});
+    const fin=btn(cfg.secs?'⏹ Vorzeitig fertig':(cfg.finLabel||'✔ Fertig'),'small',()=>stopT(t));
+    r.append(...(cfg.secs?[go]:[]),plus,minus,fin);c.append(r);els.push({plus,minus,go,fin,c});wrap.append(c);
+  }
+  const host=el('div','rarea');host.append(wrap);st.append(host);
+  function draw(){for(let t=0;t<2;t++){const e=els[t];e.c.querySelector('.cnt').textContent=cnt[t];
+    e.c.querySelector('.st').textContent=done[t]?'✔ fertig: '+cnt[t]+' '+(cfg.unit||''):(on[t]||!cfg.secs?(cfg.unit||''):'Bereit?');
+    if(e.go)e.go.disabled=on[t]||done[t];e.plus.disabled=done[t]||(!!cfg.secs&&!on[t]);e.minus.disabled=done[t];e.fin.disabled=done[t]||(!!cfg.secs&&!on[t])}}
+  draw();
+}
+/* Stoppuhr für beide Teams, die schnellere Zeit gewinnt */
+function timeGame(ctx,cfg){
+  const st=ctx.stage;st.innerHTML='';
+  const times=[null,null],t0=[0,0],run=[false,false];
+  const wrap=el('div','bf'),cols=[];
+  function check(){if(times[0]===null||times[1]===null)return;const a=times[0],b=times[1];ctx.setScore(a<b?[1,0]:b<a?[0,1]:[0,0],true)}
+  for(let t=0;t<2;t++){
+    const c=el('div','col');c.style.setProperty('--tc','var(--c'+t+')');
+    c.innerHTML=`<h3>${tn(t)}</h3><div class="time">0.00</div><div class="hint st" style="color:#fff"></div>`;
+    const tm=c.querySelector('.time'),stx=c.querySelector('.st');
+    const r=el('div','row');
+    r.append(btn('▶ Start','gold',()=>{times[t]=null;t0[t]=performance.now();run[t]=true;sfx.start();stx.textContent='Läuft …'}),
+      btn(cfg.done||'⏹ Geschafft!','',()=>{if(!run[t])return;run[t]=false;times[t]=(performance.now()-t0[t])/1000;tm.textContent=times[t].toFixed(2);stx.textContent='✔ Geschafft';sfx.ding();check()}),
+      btn('✘ Nicht geschafft','small',()=>{run[t]=false;times[t]=Infinity;stx.textContent='✘ nicht geschafft';sfx.wrong();check()}));
+    c.append(r);cols.push(c);wrap.append(c);
+  }
+  const host=el('div','rarea');host.append(wrap);st.append(host);
+  ctx.every(()=>{for(let t=0;t<2;t++)if(run[t])cols[t].querySelector('.time').textContent=((performance.now()-t0[t])/1000).toFixed(2)},50);
+}
+
+/* ---- Geschicklichkeit ---- */
+GAMES.push({title:'Anspitzen',icon:'✏️',players:'2 Spieler',mat:['2 Bleistifte (ungespitzt) mit Filzstift-Strich ca. 2 cm hinter der Spitze','2 Spitzer'],rules:'Jedes Team bekommt einen Bleistift mit einem <b>Strich</b> ein Stück hinter der Spitze. <b>Spitzt den Bleistift herunter, bis die Spitze den Strich erreicht!</b> Beide Teams haben ihre eigene Stoppuhr. Wer zuerst fertig ist, gewinnt.',run:ctx=>timeGame(ctx,{})});
+GAMES.push({title:'Dosenwerfen',icon:'🥫',players:'2 Spieler',mat:['12 Becher (2 Pyramiden zu je 6)','ca. 20 Papierkugeln (zerknülltes Papier)'],rules:'Jedes Team baut eine <b>Becherpyramide</b> (3 – 2 – 1) und wirft aus etwa 2 Metern mit <b>Papierkugeln</b>. Tippt bei jedem Wurf auf ＋1 und drückt „Pyramide gefallen“, wenn alle Becher unten sind. <b>Wer die wenigsten Würfe braucht, gewinnt.</b>',run:ctx=>countGame(ctx,{lower:true,unit:'Würfe',finLabel:'✔ Pyramide gefallen'})});
+GAMES.push({title:'Ring-Ball',icon:'🎯',players:'2 Spieler',mat:['Reifen oder Papierkorb als Ziel','ca. 20 Papierkugeln'],rules:'Papierkugeln in einen <b>Reifen oder Papierkorb</b> werfen! Jedes Team hat <b>10 Würfe</b>. Tippt bei jedem Wurf auf ✔ oder ✘. Wer die meisten Treffer hat, gewinnt.',run:ctx=>triesGame(ctx,{n:10})});
+GAMES.push({title:'Flummis',icon:'🏐',players:'2 Spieler',mat:['2 Flummis (oder kleine Hüpfbälle)','2 Becher'],rules:'Den Flummi so auf den Boden prellen, dass er <b>im Becher landet</b>! Jedes Team hat <b>5 Versuche</b>. Tippt bei jedem Wurf auf ✔ oder ✘. Wer die meisten Treffer hat, gewinnt.',run:ctx=>triesGame(ctx,{n:5,yes:'✔ Im Becher'})});
+GAMES.push({title:'Klötze stapeln',icon:'🧱',players:'2 Spieler',mat:['3 gleiche Klötze pro Team (z. B. Radiergummis, Würfel, kleine Schachteln)','2 Lineale pro Team'],rules:'Stapelt <b>drei Klötze zu einem Turm</b> – aber nur mit <b>zwei Linealen</b>, die ihr wie eine Zange benutzt. Die Finger bleiben weg! Beide Teams haben ihre eigene Stoppuhr. Wer zuerst fertig ist, gewinnt.',run:ctx=>timeGame(ctx,{})});
+GAMES.push({title:'Engelchen',icon:'👼',players:'2 Spieler',mat:['2 Becher','Papierfiguren (Zettel zu Spiralen oder Hubschraubern gefaltet)'],rules:'Die Lehrkraft lässt eine <b>Papierfigur</b> aus Kopfhöhe fallen, ein Teammitglied muss sie <b>mit dem Becher fangen</b>. Jedes Team hat <b>5 Versuche</b>. Tippt bei jedem Versuch auf ✔ oder ✘. Wer die meisten fängt, gewinnt.',run:ctx=>triesGame(ctx,{n:5,yes:'✔ Gefangen'})});
+GAMES.push({title:'Bilboquet',icon:'🪀',players:'2 Spieler',mat:['2 Becher mit je einem Ball an einer Schnur (selbstgebaut: Schnur ca. 30 cm an Becher und Knet- oder Papierball)'],rules:'Den <b>Ball an der Schnur</b> hochschwingen und im Becher fangen! Jedes Team hat <b>30 Sekunden</b>. Tippt bei jedem Fang auf ＋1. Wer die meisten Fänge hat, gewinnt.',run:ctx=>countGame(ctx,{secs:30,unit:'Fänge'})});
+GAMES.push({title:'Ball saugen',icon:'🥤',players:'2 Spieler',mat:['2 Strohhalme','2 Schalen','je Team ca. 20 leichte Kugeln (Papierschnipsel, Wattebäusche oder Styroporkugeln)'],rules:'Mit dem <b>Strohhalm ansaugen</b> und in die zweite Schale bringen – nur durch Saugen, nicht mit den Fingern! Jedes Team hat <b>1 Minute</b>. Tippt bei jeder gelungenen Kugel auf ＋1. Wer die meisten schafft, gewinnt.',run:ctx=>countGame(ctx,{secs:60,unit:'Kugeln'})});
+GAMES.push({title:'Ball wedeln',icon:'🏓',players:'2 Spieler',mat:['2 Tischtennisbälle (oder Papierkugeln)','2 Hefte zum Wedeln','Klebeband für Start- und Ziellinie (ca. 2 m)'],rules:'Der Ball wird <b>nur mit Luft</b> bewegt: Mit dem Heft wedeln – den Ball nicht berühren und nicht anpusten! Wer bringt ihn <b>zuerst über die Ziellinie</b>? Beide Teams haben ihre eigene Stoppuhr.',run:ctx=>timeGame(ctx,{done:'⏹ Im Ziel!'})});
+
+/* ---- Wissen ---- */
+/* Blamieren oder Kassieren: falsche Antwort = Punkt fürs andere Team */
+GAMES.push({title:'Blamieren oder Kassieren',icon:'💰',players:'3 Spieler',rules:'Wählt eine <b>Kategorie</b>. Wer zuerst <b>buzzert</b>, darf antworten: Richtig = <b>Punkt für euch</b>. Falsch = <b>Punkt fürs andere Team</b>. Also: blamieren oder kassieren!',run:ctx=>{
+  const CQ=[['🐾 Tiere',[['Wie viele Beine hat eine Spinne?','8'],['Welches Tier nennt man „König der Tiere“?','Löwe']]],
+    ['🌍 Geografie',[['Wie heißt die Hauptstadt von Spanien?','Madrid'],['Auf welchem Kontinent liegt Ägypten?','Afrika']]],
+    ['⚽ Sport',[['Wie viele Spieler einer Mannschaft stehen beim Fußball auf dem Feld?','11'],['Wie viele Ringe hat das Zeichen der Olympischen Spiele?','5']]],
+    ['🌱 Natur',[['Welches Gas atmen wir zum Leben ein?','Sauerstoff'],['Wie nennt man Tiere, die nur Pflanzen fressen?','Pflanzenfresser']]],
+    ['🔢 Mathe',[['Wie viel ist 7 × 6?','42'],['Wie viele Ecken hat ein Würfel?','8']]],
+    ['📖 Deutsch',[['Wie nennt man ein Wort für eine Tätigkeit, zum Beispiel „laufen“?','Verb'],['Was ist das Gegenteil von „leise“?','laut']]]];
+  const used=CQ.map(()=>0);let chosen=-1,cur=null,cat='';
+  rounds(ctx,{n:6,secs:20,buzz:true,blame:true,buzzHint:'Antwort nennen – falsch gibt dem anderen Team den Punkt!',
+    ready:(i,a)=>{chosen=-1;a.innerHTML='<div class="big" style="font-size:2.6rem">Kategorie wählen:</div>';const g=el('div','row');g.style.justifyContent='center';
+      CQ.forEach((c,k)=>{if(used[k]>=c[1].length)return;const b=btn(c[0],'small',()=>{chosen=k;[...g.children].forEach(x=>x.classList.remove('gold'));b.classList.add('gold')});g.append(b)});a.append(g)},
+    begin:(i,a)=>{if(chosen<0)chosen=CQ.findIndex((c,k)=>used[k]<c[1].length);cat=CQ[chosen][0];cur=CQ[chosen][1][used[chosen]++];
+      a.innerHTML=`<div class="hint">${esc(cat)}</div><div class="big" style="font-size:3rem;max-width:56rem">${esc(cur[0])}</div>`;peek(a,esc(cur[1]))},
+    reveal:(i,a)=>{a.innerHTML=`<div class="hint">${esc(cat)}</div><div class="big" style="font-size:2.4rem;max-width:56rem">${esc(cur[0])}</div><div class="answer">${esc(cur[1])}</div>`}});
+}});
+
+/* Stimmt’s? */
+const STIMMT=[['Ein Kilogramm Federn ist leichter als ein Kilogramm Eisen.',false,'Beides wiegt gleich viel: ein Kilogramm!'],['Ein Würfel hat 12 Kanten.',true,'4 oben, 4 unten und 4 an den Seiten.'],['Spinnen sind Insekten.',false,'Spinnen sind Spinnentiere mit 8 Beinen, Insekten haben 6.'],['Die Sonne ist ein Stern.',true,'Es ist der Stern, der unserer Erde am nächsten ist.'],['Delfine sind Fische.',false,'Delfine sind Säugetiere und atmen Luft.'],['Der Rhein fließt durch Köln.',true,'Köln liegt am Rhein.'],['Ein Kilometer hat 100 Meter.',false,'Ein Kilometer hat 1000 Meter.'],['Wale atmen Luft.',true,'Sie tauchen zum Atmen immer wieder auf.']];
+GAMES.push({title:'Stimmt’s?',icon:'✅',players:'1 Spieler',rules:'Eine <b>Behauptung</b> erscheint. Das Team, das dran ist, hat nur <b>5 Sekunden</b>: Stimmt das oder stimmt das nicht? Richtig = Punkt. Die Teams sind abwechselnd dran.',run:ctx=>{
+  rounds(ctx,{n:STIMMT.length,secs:5,only:i=>i%2,beginLabel:'▶ Behauptung zeigen',
+    ready:(i,a)=>{a.innerHTML=`<div class="turn" style="--tc:var(--c${i%2})">${tn(i%2)} ist dran</div><div class="hint">Gleich erscheint eine Behauptung – ihr habt nur 5 Sekunden Zeit zu entscheiden.</div>`},
+    begin:(i,a)=>{a.innerHTML=`<div class="turn" style="--tc:var(--c${i%2})">${tn(i%2)}</div><div class="big" style="font-size:3rem;max-width:56rem">${esc(STIMMT[i][0])}</div>`},
+    reveal:(i,a)=>{a.innerHTML=`<div class="turn" style="--tc:var(--c${i%2})">${tn(i%2)}</div><div class="big" style="font-size:2.2rem;max-width:56rem">${esc(STIMMT[i][0])}</div><div class="answer">${STIMMT[i][1]?'✔ STIMMT':'✘ STIMMT NICHT'}</div><div class="hint">${esc(STIMMT[i][2])}</div>`}});
+}});
+
+/* Zuordnen */
+const ZUORD=[['Tier → Junges',[['Hund','Welpe'],['Katze','Kätzchen'],['Pferd','Fohlen'],['Kuh','Kalb'],['Schaf','Lamm']],[2,4,0,3,1]],
+  ['Land → Hauptstadt',[['Deutschland','Berlin'],['Frankreich','Paris'],['Italien','Rom'],['Spanien','Madrid'],['Österreich','Wien']],[3,0,4,1,2]],
+  ['Wort → Gegenteil',[['heiß','kalt'],['groß','klein'],['schnell','langsam'],['hell','dunkel'],['laut','leise']],[1,3,0,4,2]],
+  ['Aufgabe → Ergebnis',[['3 × 4','12'],['5 × 5','25'],['6 × 7','42'],['8 × 3','24'],['9 × 2','18']],[4,2,0,3,1]]];
+GAMES.push({title:'Zuordnen',icon:'🔗',players:'2 Spieler',rules:'Links stehen <b>fünf Begriffe</b> (1–5), rechts die passenden Partner in <b>durcheinander</b> (A–E). Das Team, das dran ist, hat <b>40 Sekunden</b> und sagt: „1 gehört zu …“. Nur wenn <b>alle fünf</b> stimmen, gibt es den Punkt.',run:ctx=>{
+  const L='ABCDE';
+  rounds(ctx,{n:ZUORD.length,secs:40,only:i=>i%2,beginLabel:'▶ Aufgabe zeigen',
+    ready:(i,a)=>{a.innerHTML=`<div class="turn" style="--tc:var(--c${i%2})">${tn(i%2)} ist dran</div><div class="hint">Thema: ${esc(ZUORD[i][0])}</div>`},
+    begin:(i,a)=>{const z=ZUORD[i];const rows=z[2].map(k=>z[1][k][1]);a.innerHTML=`<div class="turn" style="--tc:var(--c${i%2})">${tn(i%2)} – ${esc(z[0])}</div><div class="zt">${z[1].map((p,k)=>`<div><i>${k+1}</i>${esc(p[0])}</div><div><i>${L[k]}</i>${esc(rows[k])}</div>`).join('')}</div>`},
+    reveal:(i,a)=>{const z=ZUORD[i];const letter=k=>L[z[2].indexOf(k)];a.innerHTML=`<div class="hint">Lösung (${esc(z[0])}):</div><div class="zt">${z[1].map((p,k)=>`<div><i>${k+1}</i>${esc(p[0])}</div><div><i>${letter(k)}</i>${esc(p[1])}</div>`).join('')}</div>`}});
+}});
+
+/* Wann war das? – die erlaubte Abweichung schrumpft mit der Zeit */
+const WANN=[['Der Seefahrer Christoph Kolumbus erreicht Amerika.',1492],['Das Passagierschiff „Titanic“ sinkt.',1912],['Der erste Mensch betritt den Mond.',1969],['Die Mauer in Berlin fällt.',1989],['Euro-Münzen und -Scheine kommen in Umlauf.',2002],['Das erste iPhone kommt auf den Markt.',2007]];
+GAMES.push({title:'Wann war das?',icon:'📅',players:'2 Spieler',rules:'Ein <b>Ereignis</b> erscheint – <b>in welchem Jahr</b> war das? Die erlaubte Abweichung <b>schrumpft</b>, solange ihr wartet: Wer früh buzzert, darf noch weit danebenliegen! Wer zuerst buzzert und mit seinem Jahr in der erlaubten Abweichung liegt, bekommt den Punkt.',run:ctx=>{
+  const TOL=30;
+  rounds(ctx,{n:WANN.length,secs:TOL,buzz:true,buzzHint:'Jahr nennen!',
+    begin:(i,a,o)=>{a.innerHTML=`<div class="big" style="font-size:2.8rem;max-width:56rem">${esc(WANN[i][0])}</div><div class="big" style="font-size:2.2rem;color:var(--gold)">Erlaubte Abweichung: ± <span id="tol">${TOL}</span> Jahre</div>`;peek(a,WANN[i][1]);
+      const id=ctx.every(()=>{const e=$('tol');if(e)e.textContent=o.timer?o.timer.left:0},150);return()=>clearInterval(id)},
+    reveal:(i,a)=>{a.innerHTML=`<div class="big" style="font-size:2.2rem;max-width:56rem">${esc(WANN[i][0])}</div><div class="answer">${WANN[i][1]}</div>`}});
+}});
+
+/* Wer weiß mehr? */
+GAMES.push({title:'Wer weiß mehr?',icon:'🧠',players:'3 Spieler',rules:'Ein <b>Thema</b> erscheint. Die Teams nennen <b>abwechselnd Begriffe</b> dazu – jedes Mal nur <b>8 Sekunden</b>. Wer nichts mehr weiß oder etwas <b>wiederholt</b>, verliert die Runde: das andere Team bekommt einen Punkt. <b>Wer zuerst 3 Punkte hat, gewinnt.</b>',run:ctx=>{
+  const TOP=[['🦁 Tiere im Zoo','Löwe, Elefant, Giraffe, Zebra, Affe, Pinguin, Tiger …'],['🍎 Obst und Gemüse','Apfel, Birne, Karotte, Gurke, Tomate, Banane …'],['🏅 Sportarten','Fußball, Tennis, Schwimmen, Judo, Turnen, Handball …'],['👩‍⚕️ Berufe','Bäcker, Ärztin, Pilot, Lehrer, Feuerwehrfrau, Friseur …'],['🌍 Länder in Europa','Spanien, Polen, Norwegen, Italien, Österreich, Frankreich …'],['🎒 Dinge in der Schultasche','Federmäppchen, Heft, Lineal, Buch, Pausenbrot, Schere …']];
+  const st=ctx.stage;st.innerHTML='';
+  const mid=el('div','mid'),tally=ctx.tally(),turnEl=el('div','turn'),top=el('div','rtop'),area=el('div','rarea'),msg=el('div','bzmsg'),ctl=el('div','rctl');
+  mid.append(tally,turnEl,top,area,msg,ctl);st.append(mid);
+  let pts=[0,0],turn=0,round=-1,tm=null,over=false,said=0;
+  ctx.setScore(pts,false);
+  function turnTimer(){if(tm){tm.stop();tm.el.remove()}tm=Timer(ctx,8,()=>fail());top.append(tm.el);tm.start()}
+  function setTurn(){turnEl.style.setProperty('--tc','var(--c'+turn+')');turnEl.textContent=S.names[turn]+' ist dran'}
+  function draw(){const T=TOP[round%TOP.length];area.innerHTML=`<div class="hint">Thema:</div><div class="big" style="font-size:3.6rem">${T[0]}</div><div class="hint">Genannte Begriffe: <b style="color:#fff">${said}</b></div>`;peek(area,esc(T[1]));setTurn()}
+  function newRound(){round++;said=0;turn=round%2;msg.innerHTML='';ctl.innerHTML='';ctl.append(btn('✔ Begriff ok','gold big',ok),btn('✘ Nichts mehr / wiederholt','big',()=>fail()));draw();turnTimer()}
+  function ok(){if(over)return;said++;turn=1-turn;sfx.ding();draw();turnTimer()}
+  function fail(){
+    if(over)return;if(tm)tm.stop();const w=1-turn;pts[w]++;ctx.setScore(pts,false);sfx.wrong();
+    msg.innerHTML=`✘ ${tc(turn)} weiß nichts mehr – Punkt für ${tc(w)}!`;
+    if(pts[w]>=3){over=true;area.innerHTML=`<div class="big">${tn(w)} weiß mehr!</div>`;ctl.innerHTML='';turnEl.textContent='';ctx.setScore(pts,true);sfx.win();return}
+    ctl.innerHTML='';area.innerHTML='<div class="big">Neue Runde</div>';ctl.append(btn('▶ Weiter','gold big',newRound));
+  }
+  newRound();
+}});
+
+/* Wer lügt? */
+const LUEGE=[[['Ein Oktopus hat drei Herzen.','Pinguine können fliegen.','Spinnen haben sechs Beine.'],0],[['Der längste Fluss Deutschlands ist die Elbe.','Die Zugspitze ist Deutschlands höchster Berg.','Hamburg liegt am Bodensee.'],1],[['Ein Dreieck hat vier Ecken.','7 × 8 ergibt 54.','Die Hälfte von 90 ist 45.'],2],[['Der Mount Everest ist der höchste Berg der Erde.','Australien ist ein Land in Europa.','Der Nil fließt durch Frankreich.'],0],[['Wasser kocht schon bei 50 Grad Celsius.','Eis schwimmt auf Wasser.','Die Erde ist eine Scheibe.'],1]];
+GAMES.push({title:'Wer lügt?',icon:'🤥',players:'2 Spieler',rules:'Drei Aussagen erscheinen – aber <b>nur eine ist wahr</b>, die beiden anderen sind gelogen! Wer zuerst <b>buzzert</b> und die <b>wahre Aussage</b> (A, B oder C) nennt, bekommt den Punkt. Bei einer falschen Antwort darf das andere Team.',run:ctx=>{
+  rounds(ctx,{n:LUEGE.length,secs:30,buzz:true,buzzHint:'Buchstabe nennen!',
+    begin:(i,a)=>{a.innerHTML=LUEGE[i][0].map((s,k)=>`<div class="stm" data-k="${k}"><span>${'ABC'[k]}</span>${esc(s)}</div>`).join('');peek(a,'ABC'[LUEGE[i][1]])},
+    reveal:(i,a)=>{a.innerHTML=LUEGE[i][0].map((s,k)=>`<div class="stm${k===LUEGE[i][1]?' ok':''}"><span>${'ABC'[k]}</span>${esc(s)} ${k===LUEGE[i][1]?'✔ wahr':'✘ gelogen'}</div>`).join('')}});
+}});
+
+/* Wo liegt was? – Punkt im Koordinatensystem */
+GAMES.push({title:'Wo liegt was?',icon:'📍',players:'2 Spieler',rules:'Im Koordinatensystem wird ein <b>Punkt gesucht</b>, zum Beispiel P(3 | 2). Jedes Team zeigt, wo er liegt – die Lehrkraft setzt die Markierung dort. <b>Wer näher dran ist</b>, bekommt den Punkt. Erst nach rechts oder links (x), dann nach oben oder unten (y)!',run:ctx=>{
+  const T=[[3,2],[-4,3],[2,-5],[-3,-2],[5,4]];const N=6,C=36,V=2*N*C,M=26;
+  let marks=[null,null],active=0,svg=null,win=-1;
+  const X=x=>(x+N)*C,Y=y=>(N-y)*C;
+  function base(){let s=`<svg viewBox="${-M} ${-M} ${V+2*M} ${V+2*M}" style="width:100%;height:100%;background:#fff;border-radius:1rem;touch-action:none">`;
+    for(let k=-N;k<=N;k++){const w=k===0?2.6:.8,col=k===0?'#111':'#9fb3ff';s+=`<line x1="${X(k)}" y1="0" x2="${X(k)}" y2="${V}" stroke="${col}" stroke-width="${w}"/><line x1="0" y1="${Y(k)}" x2="${V}" y2="${Y(k)}" stroke="${col}" stroke-width="${w}"/>`;
+      if(k!==0&&k>-N&&k<N){s+=`<text x="${X(k)}" y="${Y(0)+17}" font-size="13" text-anchor="middle" fill="#333">${k}</text><text x="${X(0)-7}" y="${Y(k)+5}" font-size="13" text-anchor="end" fill="#333">${k}</text>`}}
+    s+=`<text x="${V+8}" y="${Y(0)+5}" font-size="15" fill="#111">x</text><text x="${X(0)+6}" y="-8" font-size="15" fill="#111">y</text><g id="mk"></g></svg>`;return s}
+  function drawMarks(tgt){const g=svg.querySelector('#mk');let s='';[0,1].forEach(t=>{const m=marks[t];if(m)s+=`<circle cx="${X(m[0])}" cy="${Y(m[1])}" r="8" fill="${PAL[S.cols[t]]}" stroke="#fff" stroke-width="3"/>`});
+    if(tgt)s+=`<path d="M${X(tgt[0])} ${Y(tgt[1])-15} l4.5 10 l10.5 1 l-8 7 l2.5 10.5 l-9.5-5.5 l-9.5 5.5 l2.5-10.5 l-8-7 l10.5-1z" fill="#ffd21f" stroke="#a16207" stroke-width="2"/>`;g.innerHTML=s}
+  rounds(ctx,{n:T.length,beginLabel:'▶ Koordinatensystem zeigen',
+    ready:(i,a)=>{a.innerHTML=`<div class="big" style="font-size:3rem">Gesucht: P(${T[i][0]} | ${T[i][1]})</div><div class="hint">Jedes Team zeigt, wo der Punkt liegt.</div>`},
+    begin:(i,a)=>{marks=[null,null];active=0;win=-1;a.innerHTML='';
+      const head=el('div','row');head.style.cssText='justify-content:center;align-items:center;gap:1rem;flex:none';
+      const t0=btn('Tipp '+S.names[0],'t0 small',()=>{active=0;mark()}),t1=btn('Tipp '+S.names[1],'t1 small',()=>{active=1;mark()});
+      const lab=el('div','big');lab.style.fontSize='2.2rem';lab.textContent=`Gesucht: P(${T[i][0]} | ${T[i][1]})`;head.append(lab,t0,t1);
+      const box=el('div');box.style.cssText='flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center';const sq=el('div');box.append(sq);a.append(head,box);
+      fitSquare(ctx,box,sq);sq.innerHTML=base();svg=sq.firstChild;
+      function mark(){t0.style.boxShadow=active===0?'0 0 0 .3rem #fff':'none';t1.style.boxShadow=active===1?'0 0 0 .3rem #fff':'none'}mark();
+      svg.addEventListener('pointerdown',e=>{const r=svg.getBoundingClientRect();const vx=(e.clientX-r.left)/r.width*(V+2*M)-M,vy=(e.clientY-r.top)/r.height*(V+2*M)-M;
+        const x=Math.max(-N,Math.min(N,vx/C-N)),y=Math.max(-N,Math.min(N,N-vy/C));marks[active]=[x,y];sfx.tick();drawMarks(null)})},
+    reveal:(i,a)=>{const tg=T[i];drawMarks(tg);const d=marks.map(m=>m?Math.hypot(m[0]-tg[0],m[1]-tg[1]):Infinity);
+      win=d[0]===Infinity&&d[1]===Infinity?-1:Math.abs(d[0]-d[1])<.05?-1:d[0]<d[1]?0:1;
+      const txt=t=>marks[t]?d[t].toFixed(1)+' Kästchen daneben':'kein Tipp';
+      const info=el('div','bzmsg');info.innerHTML=`Richtig: P(${tg[0]} | ${tg[1]}) ⭐ · ${tc(0)}: ${txt(0)} · ${tc(1)}: ${txt(1)}`;a.firstChild.replaceWith(info);ctx.fits.forEach(f=>f())},
+    auto:()=>win});
+}});
+
+/* Graphen erkennen */
+const GRAPHEN=[['y = x²','Parabel (quadratische Funktion)',x=>x*x],['y = x + 1','Gerade (lineare Funktion)',x=>x+1],['y = |x|','Betragsfunktion („V“-Form)',x=>Math.abs(x)],['y = 1/x','Hyperbel',x=>1/x],['y = 2 · sin(x)','Sinuskurve',x=>2*Math.sin(x)],['y = 2ˣ','Exponentialfunktion',x=>Math.pow(2,x)]];
+function graphSvg(f){const R=6,C=34,V=2*R*C;let s=`<svg viewBox="-6 -6 ${V+12} ${V+12}" style="width:100%;height:100%;background:#fff;border-radius:1rem">`;
+  for(let k=-R;k<=R;k++){const w=k===0?2.6:.8,col=k===0?'#111':'#9fb3ff';s+=`<line x1="${(k+R)*C}" y1="0" x2="${(k+R)*C}" y2="${V}" stroke="${col}" stroke-width="${w}"/><line x1="0" y1="${(k+R)*C}" x2="${V}" y2="${(k+R)*C}" stroke="${col}" stroke-width="${w}"/>`}
+  let d='',pen=false;for(let x=-R;x<=R+1e-9;x+=.05){const y=f(x);if(!isFinite(y)||Math.abs(y)>R+.3){pen=false;continue}d+=(pen?'L':'M')+((x+R)*C).toFixed(1)+' '+((R-y)*C).toFixed(1)+' ';pen=true}
+  return s+`<path d="${d}" fill="none" stroke="#e11d48" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+GAMES.push({title:'Graphen erkennen',icon:'📈',players:'2 Spieler',rules:'Ein <b>Funktionsgraph</b> erscheint im Koordinatensystem. Welche Art von Funktion ist das? Wer zuerst <b>buzzert</b> und den <b>Namen</b> (zum Beispiel „Parabel“) oder die <b>Gleichung</b> nennt, bekommt den Punkt. Bei einer falschen Antwort darf das andere Team.',run:ctx=>{
+  rounds(ctx,{n:GRAPHEN.length,secs:30,buzz:true,buzzHint:'Name oder Gleichung nennen!',
+    begin:(i,a)=>{a.innerHTML='';const box=el('div');box.style.cssText='flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center';const sq=el('div');box.append(sq);a.append(box);fitSquare(ctx,box,sq);sq.innerHTML=graphSvg(GRAPHEN[i][2]);peek(a,esc(GRAPHEN[i][0]+' – '+GRAPHEN[i][1]))},
+    reveal:(i,a)=>{a.querySelectorAll('.peek').forEach(x=>x.remove());a.insertAdjacentHTML('beforeend',`<div class="answer" style="font-size:2.4rem">${esc(GRAPHEN[i][0])} · ${esc(GRAPHEN[i][1])}</div>`);ctx.fits.forEach(f=>f())}});
+}});
+
+/* Musik rückwärts: bekannte Lieder werden selbst „gespielt“ (WebAudio) und rückwärts abgespielt */
+const SONGS=[['Alle meine Entchen','C D E F G2 G2 A A A A G4 A A A A G4 F F F F E2 E2 D D D D C4'],['Morgen kommt der Weihnachtsmann','C C G G A A G2 F F E E D D C2'],['Hänschen klein','G E E2 F D D2 C D E F G G G2'],['Ode an die Freude','E E F G G F E D C C D E E1.5 D.5 D2 E E F G G F E D C C D E D1.5 C.5 C2'],['Jingle Bells','E E E2 E E E2 E G C D E4'],['Happy Birthday','G.75 G.25 A G C\'  B2 G.75 G.25 A G D\' C\'2 G.75 G.25 G\' E\' C\' B A2 F\'.75 F\'.25 E\' C\' D\' C\'2']];
+function parseSong(str){const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};return str.split(/\s+/).filter(Boolean).map(tok=>{const m=tok.match(/^([A-G])('?)([\d.]*)$/);const b=m[3]===''?1:parseFloat(m[3]);return{f:261.63*Math.pow(2,SEMI[m[1]]/12)*(m[2]?2:1),b}})}
+function songBuffer(str,rev){
+  const a=ac();if(!a)return null;const SR=a.sampleRate,B=.42,notes=parseSong(str);
+  const total=notes.reduce((s,n)=>s+n.b,0)*B+1;const data=new Float32Array(Math.ceil(total*SR));let t0=0;
+  notes.forEach(n=>{const len=Math.min(n.b*B+.6,1.8),s0=Math.floor(t0*SR),N=Math.floor(len*SR);
+    for(let k=0;k<N&&s0+k<data.length;k++){const t=k/SR,env=Math.min(1,t/.012)*Math.exp(-t*(2.2+1.2/Math.max(n.b,.5)));
+      data[s0+k]+=env*(Math.sin(6.2832*n.f*t)+.4*Math.sin(12.5664*n.f*t)+.15*Math.sin(18.8496*n.f*t))*.2}
+    t0+=n.b*B});
+  if(rev)data.reverse();
+  const buf=a.createBuffer(1,data.length,SR);buf.copyToChannel(data,0);return buf;
+}
+function playBuf(ctx,buf){if(!buf||!S.sound)return null;const a=ac();const src=a.createBufferSource();src.buffer=buf;src.connect(a.destination);src.start();ctx.offs.push(()=>{try{src.stop()}catch(e){}});return src}
+GAMES.push({title:'Musik rückwärts',icon:'🎧',players:'2 Spieler',rules:'Ein <b>bekanntes Lied</b> wird <b>rückwärts</b> abgespielt. Wer zuerst <b>buzzert</b> und den Titel des Liedes nennt, bekommt den Punkt. Bei einer falschen Antwort darf das andere Team. Zum Schluss hört ihr das Lied richtig herum.',run:ctx=>{
+  const order=[0,1,2,3,4];let src=null,bufR=null;
+  function stop(){if(src){try{src.stop()}catch(e){}src=null}}
+  rounds(ctx,{n:order.length,secs:45,buzz:true,buzzHint:'Titel des Liedes nennen!',beginLabel:'▶ Lied abspielen',
+    begin:(i,a)=>{const s=SONGS[order[i]];bufR=songBuffer(s[1],true);src=playBuf(ctx,bufR);
+      a.innerHTML=`<div class="huge">🎧</div><div class="big" style="font-size:2.6rem">Welches Lied läuft hier rückwärts?</div>${S.sound?'':'<div class="hint">🔇 Der Ton ist aus – oben rechts einschalten!</div>'}`;
+      const rb=btn('🔁 Nochmal abspielen','ghost small',()=>{stop();src=playBuf(ctx,bufR)});a.append(rb);peek(a,esc(s[0]));return stop},
+    reveal:(i,a)=>{const s=SONGS[order[i]];stop();src=playBuf(ctx,songBuffer(s[1],false));a.innerHTML=`<div class="huge">🎶</div><div class="answer">${esc(s[0])}</div>`}});
+}});
+
+/* ---- Gedächtnis ---- */
+const BM=['🐶','🍎','⚽','🐱','🍌','🚗','🐭','🍇','🏀','🦊','🍓','✈️','🐻','🍒','🎾','🐼','🍍','🚲','⭐','🌙','☀️','🌈','🐰','🐹'];
+const BMQ=[['Wie viele Tiere waren dabei?','8'],['Wie viele Früchte waren dabei?','6'],['Welches Bild war ganz links in der untersten Reihe?','Der Stern ⭐'],['Welches Fahrzeug war NICHT dabei: Auto, Flugzeug, Fahrrad oder Boot?','Das Boot'],['Welcher Ball war NICHT dabei: Fußball, Basketball, Tennisball oder Volleyball?','Der Volleyball'],['Was war direkt rechts neben dem Panda?','Die Ananas 🍍']];
+GAMES.push({title:'Bilder merken',icon:'🖼️',players:'3 Spieler',rules:'<b>24 Bilder</b> erscheinen für <b>eine Minute</b> – schaut genau hin und merkt euch so viel wie möglich! Danach gibt es <b>Fragen</b>: Wer zuerst <b>buzzert</b> und richtig antwortet, bekommt den Punkt.',run:ctx=>{
+  const st=ctx.stage;st.innerHTML='';
+  const mid=el('div','mid'),top=el('div','rtop'),area=el('div','rarea'),ctl=el('div','rctl');mid.append(top,area,ctl);st.append(mid);
+  area.innerHTML='<div class="huge">🖼️</div><div class="big" style="font-size:2.6rem">24 Bilder – eine Minute zum Merken!</div><div class="hint">Danach werden die Bilder versteckt und es gibt Fragen.</div>';
+  let tm=null,started=false;
+  function questions(){
+    if(tm)tm.stop();
+    rounds(ctx,{n:BMQ.length,secs:20,buzz:true,buzzHint:'Antwort nennen!',
+      begin:(i,a)=>{a.innerHTML=`<div class="big" style="font-size:3rem;max-width:56rem">${esc(BMQ[i][0])}</div>`;peek(a,esc(BMQ[i][1]))},
+      reveal:(i,a)=>{a.innerHTML=`<div class="big" style="font-size:2.4rem;max-width:56rem">${esc(BMQ[i][0])}</div><div class="answer">${esc(BMQ[i][1])}</div>`}});
+  }
+  ctl.append(btn('👀 Bilder zeigen (60 Sekunden)','gold big',()=>{
+    if(started)return;started=true;sfx.start();ctl.innerHTML='';area.innerHTML='';
+    const g=el('div','mg');BM.forEach(e=>g.append(el('span','',e)));area.append(g);
+    top.innerHTML='Merken!';tm=Timer(ctx,60,()=>questions());top.append(tm.el);tm.start();
+    ctl.append(btn('Fertig – zu den Fragen ▶','big',questions));
+  }));
+}});
+const SATZ=['Der rote Ball rollt über die Straße.','Am Montag backt Oma drei große Kuchen.','Im Zoo füttert der Pfleger die hungrigen Affen.','Unter dem alten Baum sitzen zwei kleine Mäuse und essen Käse.','Heute Morgen hat die Lehrerin fünf neue Bücher in die Klasse gebracht.','Der mutige Ritter reitet mit seinem schnellen schwarzen Pferd durch den dunklen Wald.'];
+GAMES.push({title:'Sätze merken',icon:'💬',players:'2 Spieler',rules:'Ein <b>Satz</b> erscheint für <b>8 Sekunden</b>, dann verschwindet er. Das Team, das dran ist, sagt den Satz <b>Wort für Wort</b> auf. Nur wenn <b>kein Wort fehlt</b> und die Reihenfolge stimmt, gibt es den Punkt. Die Sätze werden immer länger!',run:ctx=>{
+  const who=[0,1,1,0,0,1];
+  rounds(ctx,{n:SATZ.length,secs:30,only:i=>who[i],beginLabel:'▶ Satz zeigen',
+    ready:(i,a)=>{a.innerHTML=`<div class="turn" style="--tc:var(--c${who[i]})">${tn(who[i])} ist dran</div><div class="hint">Gleich erscheint ein Satz – er ist nur 8 Sekunden zu sehen.</div>`},
+    begin:(i,a)=>{a.innerHTML=`<div class="turn" style="--tc:var(--c${who[i]})">${tn(who[i])}</div><div class="big" style="font-size:3rem;max-width:56rem">${esc(SATZ[i])}</div>`;
+      const id=ctx.after(()=>{a.innerHTML=`<div class="turn" style="--tc:var(--c${who[i]})">${tn(who[i])}</div><div class="huge">🙈</div><div class="big" style="font-size:2.4rem">Jetzt aufsagen!</div>`},8000);return()=>clearTimeout(id)},
+    reveal:(i,a)=>{a.innerHTML=`<div class="turn" style="--tc:var(--c${who[i]})">${tn(who[i])}</div><div class="big" style="font-size:2.6rem;max-width:56rem">${esc(SATZ[i])}</div>`}});
+}});
+
+/* ---- Spaß ---- */
+/* Das Rad */
+GAMES.push({title:'Das Rad',icon:'🎡',players:'1 Spieler',rules:'Das Glücksrad wird kräftig angestoßen und <b>dreht sich mehrmals</b>. <b>Wie oft dreht es sich ganz herum?</b> Zählt genau mit, bis es ausläuft! Jedes Team nennt eine Zahl, die Lehrkraft stellt sie ein. <b>Wer näher dran ist</b>, gewinnt die Runde.',run:ctx=>{
+  const TURNS=[7,10,8,12],EXTRA=[120,200,80,260];const COL=['#ef4444','#f59e0b','#22c55e','#2a8cff','#a855f7','#ec4899'];
+  function wheel(){let s='<svg class="wh" viewBox="-104 -104 208 208">';for(let k=0;k<6;k++){const a0=(k*60-90)*Math.PI/180,a1=((k+1)*60-90)*Math.PI/180;s+=`<path d="M0 0 L${(100*Math.cos(a0)).toFixed(1)} ${(100*Math.sin(a0)).toFixed(1)} A100 100 0 0 1 ${(100*Math.cos(a1)).toFixed(1)} ${(100*Math.sin(a1)).toFixed(1)} Z" fill="${COL[k]}" stroke="#fff" stroke-width="3"/>`}
+    s+='<text x="0" y="-62" font-size="34" text-anchor="middle">⭐</text><circle r="12" fill="#fff"/></svg>';return s}
+  let gs=[5,5],win=-1;
+  rounds(ctx,{n:TURNS.length,beginLabel:'🎡 Rad anstoßen!',
+    ready:(i,a)=>{gs=[5,5];a.innerHTML='<div class="big">Runde '+(i+1)+'</div><div class="hint">Das Rad dreht sich gleich – zählt die ganzen Umdrehungen. Der ⭐ ist euer Zählzeichen!</div>'},
+    begin:(i,a)=>{a.innerHTML='';const wb=el('div','wheelbox',`<div class="ptr">🔻</div>${wheel()}`);a.append(wb);
+      const g=wb.querySelector('.wh');const dur=5+TURNS[i]*.55;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transition=`transform ${dur}s cubic-bezier(.12,.62,.2,1)`;g.style.transform=`rotate(${TURNS[i]*360+EXTRA[i]}deg)`}));
+      const gb=el('div','guess');[0,1].forEach(t=>{const b=el('div','g');b.style.setProperty('--tc','var(--c'+t+')');b.innerHTML=`<span>${tn(t)} schätzt</span><b>${gs[t]}</b>`;const r=el('div','row');
+        r.append(btn('−','small',()=>{gs[t]=Math.max(0,gs[t]-1);b.querySelector('b').textContent=gs[t]}),btn('＋','small',()=>{gs[t]++;b.querySelector('b').textContent=gs[t]}));b.append(r);gb.append(b)});a.append(gb)},
+    reveal:(i,a)=>{const n=TURNS[i],d=gs.map(g=>Math.abs(g-n));win=d[0]===d[1]?-1:d[0]<d[1]?0:1;
+      a.innerHTML=`<div class="big">Das Rad hat sich ${n} × ganz gedreht!</div><div class="bzmsg">${tc(0)}: ${gs[0]} · ${tc(1)}: ${gs[1]}</div>`},
+    auto:()=>win});
+}});
+
+/* Halli Galli */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const HG_FR=['🍌','🍓','🍋','🍇'];
+const hgHas5=cards=>{const m={};cards.forEach(c=>c&&c.forEach(([f,n])=>{m[f]=(m[f]||0)+n}));return Object.values(m).some(v=>v===5)};
+const HG_DECK=(()=>{const r=mulberry(2026),ri=(a,b)=>a+Math.floor(r()*(b-a+1));const tops=[null,null],seq=[];
+  const rndCard=()=>{const k=r()<.35?2:1,fr=[0,1,2,3].sort(()=>r()-.5);return fr.slice(0,k).map(f=>[f,ri(1,3)])};
+  for(let k=0;k<48;k++){const t=k%2,o=tops[1-t];let c=null;
+    if(o&&r()<.42){const [f,n]=o[Math.floor(r()*o.length)],need=5-n;if(need>=1&&need<=4)c=[[f,need]]}
+    if(!c||!hgHas5([c,o]))for(let g=0;g<80;g++){c=rndCard();if(!hgHas5([c,o]))break}
+    tops[t]=c;seq.push({t,c})}
+  return seq})();
+GAMES.push({title:'Halli Galli',icon:'🔔',players:'1 Spieler',rules:'Beide Teams bekommen abwechselnd <b>Früchtekarten</b>. Liegen auf den beiden obersten Karten zusammen <b>genau 5 gleiche Früchte</b> (zum Beispiel 2 Bananen + 3 Bananen), müsst ihr <b>sofort buzzern</b>! Richtig = Punkt. Falsch gebuzzert = Punkt fürs andere Team. <b>Wer zuerst 5 Punkte hat, gewinnt.</b>',run:ctx=>{
+  const st=ctx.stage;st.innerHTML='';st.className=bzsCls(true);
+  const mid=el('div','mid'),tally=ctx.tally(),area=el('div','rarea'),msg=el('div','bzmsg'),ctl=el('div','rctl');
+  const bz=Buzzers(ctx,onBuzz,{multi:true,icon:'🔔'});mid.append(tally,area,msg,ctl);st.append(bz.els[0],mid,bz.els[1]);
+  const pts=[0,0],lock=[0,0],tops=[null,null];let idx=-1,hit=false,over=false,tid=null;
+  ctx.setScore(pts,false);
+  const box=el('div','hgbox');area.append(box);
+  const piles=[0,1].map(t=>{const p=el('div','pile');p.innerHTML=`<h3 style="color:var(--c${t});filter:brightness(1.5)">${tn(t)}</h3><div class="fruit" style="--tc:var(--c${t})">?</div>`;box.append(p);return p});
+  const cardHtml=c=>c.map(([f,n])=>HG_FR[f].repeat(n)).join('<br>');
+  function flip(){if(over)return;idx++;if(idx>=HG_DECK.length){end();return}
+    const {t,c}=HG_DECK[idx];tops[t]=c;const f=piles[t].querySelector('.fruit');f.innerHTML=cardHtml(c);f.style.animation='none';void f.offsetWidth;f.style.animation='';hit=hgHas5(tops);sfx.tick()}
+  function onBuzz(t){if(over||!tid)return;const now=Date.now();if(now<lock[t])return;
+    if(hit){hit=false;pts[t]++;sfx.ding();msg.innerHTML=`🔔 Genau 5! Punkt für ${tc(t)}`}
+    else{lock[t]=now+1500;pts[1-t]++;sfx.wrong();msg.innerHTML=`✘ ${tc(t)} hat zu früh gebuzzert – Punkt für ${tc(1-t)}`}
+    ctx.setScore(pts,false);if(pts[t]>=5||pts[1-t]>=5)end()}
+  function end(){over=true;clearInterval(tid);tid=null;bz.close();ctl.innerHTML='';area.innerHTML=`<div class="big">Fertig! ${tn(0)} ${pts[0]} : ${pts[1]} ${tn(1)}</div>`;ctx.setScore(pts,true)}
+  area.append(el('div','hint','Los geht’s mit „Start“. Buzzert, sobald auf beiden Karten zusammen genau 5 gleiche Früchte liegen!'));
+  const go=btn('▶ Start','gold big',()=>{go.remove();bz.open();sfx.start();flip();tid=ctx.every(flip,2400);area.querySelector('.hint').remove()});ctl.append(go);
+}});
+
+/* ============================================================
+   Zufällige Spielauswahl je Modus: Anzahl und Verteilung der Spielarten sind festgelegt,
+   welche Spiele es genau werden, wird bei jeder neuen Show ausgelost.
+   [Spielart, Minuten im kurzen Spiel, Minuten im langen Spiel] – inklusive Regeln erklären
+   ============================================================ */
+const META={
+  'Wer ist es?':['wissen',5,5],'Schätzen':['wissen',6,8],'Flaggen-Duell':['wissen',4,4],'Hin und her':['wissen',6,6],'Kettenmathe':['wissen',6,6],'Salat':['wissen',5,5],'Wortkette':['wissen',5,5],
+  'Blamieren oder Kassieren':['wissen',5,6],'Stimmt’s?':['wissen',4,4],'Zuordnen':['wissen',5,5],'Wann war das?':['wissen',5,5],'Wer weiß mehr?':['wissen',5,5],'Wer lügt?':['wissen',5,5],'Wo liegt was?':['wissen',5,5],'Graphen erkennen':['wissen',5,5],'Musik rückwärts':['wissen',5,6],
+  'Fehlersuche':['gedaechtnis',6,7],'Merkduell':['gedaechtnis',5,5],'Bilder merken':['gedaechtnis',5,5],'Sätze merken':['gedaechtnis',5,5],
+  'Bottle Flip':['geschick',4,4],'Becherturm':['geschick',4,4],'Kugel-Tausch':['geschick',4,4],'Anspitzen':['geschick',3,3],'Dosenwerfen':['geschick',4,4],'Ring-Ball':['geschick',4,4],'Flummis':['geschick',4,4],'Klötze stapeln':['geschick',4,4],'Engelchen':['geschick',4,4],'Bilboquet':['geschick',4,4],'Ball saugen':['geschick',4,4],'Ball wedeln':['geschick',4,4],
+  'Turbo-Rennen':['spass',3,3],'Basketball':['spass',5,5],'Montagsmaler':['spass',6,7],'Stirnraten':['spass',4,4],'Käsekästchen':['spass',6,6],'Halli Galli':['spass',4,4],'Das Rad':['spass',4,4]
 };
-function modeStats(m){const n=Object.keys(MODES[m].list).length,total=n*(n+1)/2;return{n,total,win:Math.floor(total/2)+1,min:Object.values(MODES[m].list).reduce((a,b)=>a+b,0)}}
+META[FINALE]=['wissen',6,6];
+const CATS={wissen:'🧠 Wissen',gedaechtnis:'🧩 Gedächtnis',geschick:'🎯 Geschick',spass:'🎲 Spaß'};
+const ALL=GAMES.slice();
+const MODES={
+  short:{name:'Kurzes Spiel',time:'ca. 45 Minuten',n:9,range:[39,45],quota:{wissen:3,gedaechtnis:1,geschick:2,spass:2}},
+  long:{name:'Langes Spiel',time:'höchstens 75 Minuten',n:14,range:[64,75],quota:{wissen:5,gedaechtnis:2,geschick:3,spass:3}}
+};
+const minOf=(t,m)=>META[t][m==='short'?1:2];
+function drawLineup(m){
+  const M=MODES[m];
+  const pool=ALL.filter(g=>g.title!==FINALE&&!PREF.excl.includes(g.title));
+  let best=null,bestD=1e9;
+  for(let k=0;k<600;k++){
+    const sel=[];
+    for(const c in M.quota)sel.push(...shuffle(pool.filter(g=>META[g.title][0]===c)).slice(0,M.quota[c]));
+    while(sel.length<M.n-1){const rest=pool.filter(g=>!sel.includes(g));if(!rest.length)break;sel.push(pick(rest))}
+    const mins=sel.reduce((a,g)=>a+minOf(g.title,m),minOf(FINALE,m));
+    const d=mins<M.range[0]?M.range[0]-mins:mins>M.range[1]?mins-M.range[1]:0;
+    if(d<bestD){best=sel;bestD=d}
+    if(d===0)break;
+  }
+  // Reihenfolge mischen, möglichst nie zwei gleiche Spielarten hintereinander
+  let order=shuffle(best);
+  for(let k=0;k<200;k++){if(order.every((g,i)=>i===0||META[g.title][0]!==META[order[i-1].title][0]))break;order=shuffle(best)}
+  return order.map(g=>g.title).concat(FINALE);
+}
+function modeStats(m){const l=S.lineups&&S.lineups[m],n=l?l.length:MODES[m].n,total=n*(n+1)/2;return{n,total,win:Math.floor(total/2)+1}}
 function setMode(m){
   if(!MODES[m])m='long';S.mode=m;
-  const act=ALL.filter(g=>g.title in MODES[m].list);
-  act.forEach((g,i)=>{g.id=i+1;g.min=MODES[m].list[g.title]});
+  if(!S.lineups)S.lineups={};
+  let l=S.lineups[m];
+  if(!l||!l.length||!l.every(t=>ALL.some(g=>g.title===t))){l=drawLineup(m);S.lineups[m]=l}
+  const act=l.map(t=>ALL.find(g=>g.title===t));
+  act.forEach((g,i)=>{g.id=i+1;g.min=minOf(g.title,m)});
   GAMES.length=0;act.forEach(g=>GAMES.push(g));
   NGAMES=GAMES.length;TOTAL=NGAMES*(NGAMES+1)/2;WIN_PTS=Math.floor(TOTAL/2)+1;
 }
 setMode(S.mode);
-
 /* ============ Info: alle Spiele, Fragen, Material ============ */
-const MATERIAL=[
-  ['Maßband oder langes Lineal (mind. 1 m)','Schätzen','Kurz + Lang'],
-  ['Kreide oder Boardmarker','Schätzen, Montagsmaler','Kurz + Lang'],
-  ['2 Plastikflaschen (0,5 l), halb mit Wasser gefüllt','Bottle Flip','Kurz + Lang'],
-  ['Seil, ca. 3 m lang','Schätzen','nur Langes Spiel'],
-  ['30 Becher (je Team 15) für den Turm','Becherturm','nur Langes Spiel'],
-  ['Zettel und Stifte (optional)','Kettenmathe','nur Langes Spiel'],
-  ['4 Becher (2 pro Team) und je Team 6 rote + 6 blaue Kugeln – nur wenn du „Kugel-Tausch“ zusätzlich einbaust','Kugel-Tausch','nicht in den Modi']
-];
+function matTable(list){const m=new Map();list.forEach(g=>(g.mat||[]).forEach(t=>{if(!m.has(t))m.set(t,[]);m.get(t).push(g.title)}));return [...m]}
 function buildInfo(){
   const li=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
   let h='<h2>📋 Alle Spiele, Fragen und Material</h2>';
-  h+='<div class="g"><h3>🧰 Materialliste für die Lehrkraft</h3><table>'+MATERIAL.map(m=>`<tr><td>${esc(m[0])}</td><td class="meta">${esc(m[1])}</td><td class="meta">${esc(m[2])}</td></tr>`).join('')+'</table><p class="meta">Alles andere läuft digital. Die Tafel wird zum Buzzer: Die Kinder tippen links bzw. rechts auf den Buzzer (oder Taste A / L).</p></div>';
-  h+=`<div class="g"><h3>Ablauf</h3><p>Das n-te Spiel bringt n Punkte. Wer mehr als die Hälfte aller Punkte hat – oder nicht mehr einzuholen ist – gewinnt. Pro Spiel zeigt die Seite zuerst nur den Titel, die Teams bestimmen ihre Spieler, dann werden die Regeln erklärt.</p></div>`;
-  ['short','long'].forEach(m=>{const st=modeStats(m);h+=`<div class="g"><h3>${m==='short'?'⚡':'🏆'} ${MODES[m].name} – ${MODES[m].time} <span class="meta">(geschätzt ${st.min} Min · ${st.n} Spiele · ${st.total} Punkte · Sieg ab ${st.win})</span></h3><table>${ALL.filter(g=>g.title in MODES[m].list).map((g,i)=>`<tr><td>${i+1}. ${g.icon} ${esc(g.title)}</td><td class="meta">ca. ${MODES[m].list[g.title]} Min</td></tr>`).join('')}</table></div>`});
+  const mt=matTable(GAMES);
+  h+=`<div class="g" id="infoMat"><h3>🧰 Material für diese Show (${esc(MODES[S.mode].name)}, ${GAMES.length} Spiele)</h3>`+(mt.length?'<table>'+mt.map(m=>`<tr><td>${esc(m[0])}</td><td class="meta">${esc(m[1].join(', '))}</td></tr>`).join('')+'</table>':'<p>Für diese Spielauswahl wird kein Material gebraucht.</p>')+'<p class="meta">Alles andere läuft digital. Sieh dir die Liste vor der Stunde an: Fehlt dir etwas, im Einrichtungsbildschirm „Spiele ausschließen“ und neu mischen.</p></div>';
+  h+=`<div class="g"><h3>Ablauf</h3><p>Das n-te Spiel bringt n Punkte. Wer mehr als die Hälfte aller Punkte hat – oder nicht mehr einzuholen ist – gewinnt. Pro Spiel zeigt die Seite zuerst nur den Titel, die Teams bestimmen ihre Spieler, dann werden die Regeln erklärt. Die Spiele werden bei jeder neuen Show <b>zufällig ausgewählt</b>: Anzahl und Mischung der Spielarten sind festgelegt (kurzes Spiel: 9 Spiele, ca. 45 Minuten; langes Spiel: 14 Spiele, höchstens 75 Minuten), das Finale ist immer das letzte Spiel.</p>
+    <p>🔔 <b>Buzzer:</b> ${extBuzz()?(PREF.single?'Ein eigener Buzzer ist eingerichtet. Wer zuerst gedrückt hat, wird von der Lehrkraft ausgewählt.':'Zwei eigene Buzzer sind eingerichtet – ein Buzzer pro Team.'):'Die Kinder tippen auf die Bildschirm-Buzzer (oder Taste A / L). Mit eigenen Buzzern (im Einrichtungsbildschirm anlernen) müssen die Kinder nicht an die Tafel.'}</p></div>`;
+  ['short','long'].forEach(m=>{const l=S.lineups&&S.lineups[m];if(!l)return;const st=modeStats(m);const min=l.reduce((a,t)=>a+minOf(t,m),0);
+    h+=`<div class="g"><h3>${m==='short'?'⚡':'🏆'} ${MODES[m].name} – aktuelle Auswahl <span class="meta">(geschätzt ${min} Min · ${st.n} Spiele · ${st.total} Punkte · Sieg ab ${st.win})</span></h3><table>${l.map((t,i)=>{const g=ALL.find(x=>x.title===t);return `<tr><td>${i+1}. ${g.icon} ${esc(g.title)}</td><td class="meta">${CATS[META[t][0]]}</td><td class="meta">ca. ${minOf(t,m)} Min</td></tr>`}).join('')}</table></div>`});
+  h+='<h2 style="margin-top:1.4rem">Alle Spiele im Pool</h2>';
   ALL.forEach(g=>{
-    const inS=g.title in MODES.short.list,inL=g.title in MODES.long.list;
-    h+=`<div class="g"><h3>${g.icon} ${esc(g.title)} <span class="meta">(${esc(g.players)} pro Team · ${inS&&inL?'Kurz + Lang':inL?'nur Langes Spiel':inS?'nur Kurzes Spiel':'in keinem Modus'})</span></h3><div>${g.rules}</div>`;
+    const inL=Object.values(S.lineups||{}).some(l=>l.includes(g.title));
+    h+=`<div class="g"><h3>${g.icon} ${esc(g.title)} <span class="meta">(${CATS[META[g.title][0]]} · ${esc(g.players)} pro Team${inL?' · in der aktuellen Auswahl':''}${PREF.excl.includes(g.title)?' · ausgeschlossen':''})</span></h3><div>${g.rules}</div>`;
     if(g.mat&&g.mat.length)h+=`<div class="meta">🧰 ${g.mat.map(esc).join(' · ')}</div>`;
     const T=g.title;
     if(T==='Wer ist es?')h+='<div class="meta">Gesichter in dieser Reihenfolge:</div>'+li(PROMIS_A.map(p=>esc(p[1])));
@@ -1195,12 +1650,25 @@ function buildInfo(){
     if(T==='Kettenmathe')h+='<div class="meta">Die 5 Ketten:</div>'+li(CHAINS.map((c,i)=>`Kette ${i+1}: ${c.start} ${c.list.map(([o,n])=>o+' '+n).join(' ')} → <b>${c.result}</b>`));
     if(T==='Salat')h+='<div class="meta">Wörter (so erscheinen die Buchstaben → Lösung):</div>'+li(SALAT.slice(0,6).map(w=>scrWord(w)+' → <b>'+esc(w)+'</b>'));
     if(T==='Wortkette')h+='<div class="meta">Startwörter der Reihe nach: Schule, Apfel, Tisch, Hund, Sonne, Katze …</div>';
+    if(T==='Blamieren oder Kassieren')h+='<div class="meta">Kategorien mit je 2 Fragen: Tiere, Geografie, Sport, Natur, Mathe, Deutsch – die Fragen stehen mit Antwort im Spiel selbst (Knopf „Lösung (Lehrkraft)“).</div>';
+    if(T==='Stimmt’s?')h+='<div class="meta">Behauptungen in dieser Reihenfolge:</div>'+li(STIMMT.map(s=>esc(s[0])+' → <b>'+(s[1]?'stimmt':'stimmt nicht')+'</b> ('+esc(s[2])+')'));
+    if(T==='Zuordnen')h+='<div class="meta">Die 4 Aufgaben:</div>'+li(ZUORD.map(z=>'<b>'+esc(z[0])+':</b> '+z[1].map(p=>esc(p[0])+' – '+esc(p[1])).join(', ')));
+    if(T==='Wann war das?')h+='<div class="meta">Ereignisse in dieser Reihenfolge:</div>'+li(WANN.map(w=>esc(w[0])+' → <b>'+w[1]+'</b>'));
+    if(T==='Wer lügt?')h+='<div class="meta">Aussagen in dieser Reihenfolge (die wahre ist markiert):</div>'+li(LUEGE.map(l=>l[0].map((s,k)=>(k===l[1]?'<b>✔ ':'')+'ABC'[k]+': '+esc(s)+(k===l[1]?'</b>':'')).join(' · ')));
+    if(T==='Graphen erkennen')h+='<div class="meta">Graphen in dieser Reihenfolge:</div>'+li(GRAPHEN.map(g=>esc(g[0])+' → <b>'+esc(g[1])+'</b>'));
+    if(T==='Musik rückwärts')h+='<div class="meta">Lieder in dieser Reihenfolge:</div><div>'+SONGS.slice(0,5).map(s=>esc(s[0])).join(' · ')+'</div>';
+    if(T==='Bilder merken')h+='<div class="meta">Die 24 Bilder (6 pro Reihe):</div><div style="font-size:2rem;line-height:1.3">'+BM.join(' ')+'</div><div class="meta">Fragen:</div>'+li(BMQ.map(q=>esc(q[0])+' → <b>'+esc(q[1])+'</b>'));
+    if(T==='Sätze merken')h+='<div class="meta">Sätze in dieser Reihenfolge:</div>'+li(SATZ.map(esc));
+    if(T==='Wer weiß mehr?')h+='<div class="meta">Themen der Reihe nach: Tiere im Zoo, Obst und Gemüse, Sportarten, Berufe, Länder in Europa, Dinge in der Schultasche.</div>';
+    if(T==='Wo liegt was?')h+='<div class="meta">Gesuchte Punkte der Reihe nach: P(3|2), P(−4|3), P(2|−5), P(−3|−2), P(5|4).</div>';
+    if(T==='Das Rad')h+='<div class="meta">Umdrehungen der 4 Runden: 7, 10, 8 und 12.</div>';
+    if(T==='Halli Galli')h+='<div class="meta">Die Kartenfolge ist immer gleich; ungefähr jede dritte Karte ergibt zusammen genau 5 gleiche Früchte.</div>';
     h+='</div>';
   });
   $('infoBody').innerHTML=h;
 }
-function openInfo(){buildInfo();$('info').classList.add('on');$('info').scrollTop=0}
-$('btnInfo1').onclick=openInfo;$('btnInfo2').onclick=openInfo;$('infoClose').onclick=()=>$('info').classList.remove('on');
+function openInfo(sec){buildInfo();$('info').classList.add('on');$('info').scrollTop=0;if(sec==='mat'){const m=$('infoMat');if(m)m.scrollIntoView()}}
+$('btnInfo1').onclick=()=>openInfo();$('btnInfo2').onclick=()=>openInfo();$('infoClose').onclick=()=>$('info').classList.remove('on');
 
 applyColors();
 </script>
