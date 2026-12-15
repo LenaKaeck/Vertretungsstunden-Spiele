@@ -431,7 +431,7 @@ let S=fresh();
 try{const j=JSON.parse(localStorage.getItem('sdg-state4')||'null');if(j&&j.names)S=Object.assign(fresh(),j)}catch(e){}
 function save(){try{localStorage.setItem('sdg-state4',JSON.stringify(S))}catch(e){}}
 /* Einstellungen, die auch nach „Neue Show“ bleiben: Buzzer-Tasten und ausgeschlossene Spiele */
-let PREF={buzz:'screen',keys:['',''],keyNames:['',''],single:false,excl:[]};
+let PREF={buzz:'screen',keys:['',''],keyNames:['',''],single:false,excl:[],grade:'low'};
 try{const j=JSON.parse(localStorage.getItem('sdg-pref1')||'null');if(j)PREF=Object.assign(PREF,j)}catch(e){}
 function savePref(){try{localStorage.setItem('sdg-pref1',JSON.stringify(PREF))}catch(e){}}
 /* Eigener Buzzer aktiv? (zwei Buzzer, oder ein Buzzer, dann wählt die Lehrkraft das Team) */
@@ -524,7 +524,8 @@ function buildSetup(){
   const ch=el('div','chips');GAMES.forEach(g=>ch.append(el('span','chip'+(g.id===GAMES.length?' fin':''),`${g.icon} ${esc(g.title)}`)));lx.append(ch);
   const lr=el('div','row');
   lr.append(btn('🎲 Neu mischen','small',()=>{const go=()=>{reshuffle();buildSetup()};Object.keys(S.results).length?ask('Neu mischen startet eine neue Show – der Spielstand geht verloren. Fortfahren?',go):go()}),
-    btn('🧰 Material','small',()=>openInfo('mat')),btn('🚫 Spiele ausschließen','small',openExclude));
+    btn('🧰 Material','small',()=>openInfo('mat')),btn('🚫 Spiele ausschließen','small',openExclude),
+    btn(PREF.grade==='high'?'🎓 Ab Klasse 9 (mit Graphen)':'🎓 Klasse 5–8 (ohne Graphen)','small',()=>{const go=()=>{PREF.grade=PREF.grade==='high'?'low':'high';savePref();reshuffle();buildSetup()};Object.keys(S.results).length?ask('Die Klassenstufe ändern startet eine neue Show – der Spielstand geht verloren. Fortfahren?',go):go()}));
   lx.append(lr);
   sr.append(bx,lx);
 }
@@ -532,7 +533,7 @@ function reshuffle(){delete S.lineups[S.mode];const n=S.names,c=S.cols,so=S.soun
 function openExclude(){
   const m=$('mbox');m.className='mbox wide';m.innerHTML='<div>🚫 Welche Spiele sollen <u>nicht</u> vorkommen?<br><small style="font-weight:600;color:var(--muted)">Tippen zum Aus-/Einschließen. Gilt beim nächsten „Neu mischen“. 🧰 = braucht Material.</small></div>';
   const wrap=el('div','chips');wrap.style.justifyContent='center';
-  ALL.filter(g=>g.title!==FINALE).forEach(g=>{const c=el('span','chip pick'+(PREF.excl.includes(g.title)?' off':''),`${g.icon} ${esc(g.title)}${g.mat&&g.mat.length?' 🧰':''}`);
+  ALL.forEach(g=>{const c=el('span','chip pick'+(PREF.excl.includes(g.title)?' off':''),`${g.icon} ${esc(g.title)}${g.mat&&g.mat.length?' 🧰':''}`);
     c.onclick=()=>{const i=PREF.excl.indexOf(g.title);if(i>=0)PREF.excl.splice(i,1);else PREF.excl.push(g.title);c.classList.toggle('off');savePref()};wrap.append(c)});
   const r=el('div','row');r.append(btn('🎲 Neu mischen','gold small',()=>{$('modal').classList.remove('on');ask('Neu mischen startet eine neue Show. Fortfahren?',()=>{reshuffle();buildSetup()})}),btn('Fertig','small',()=>{$('modal').classList.remove('on');buildSetup()}));
   m.append(wrap,r);$('modal').classList.add('on');
@@ -801,8 +802,6 @@ function rounds(ctx,cfg){
 
 /* ============ Daten ============ */
 const IMG='schlag-den-gegner/';
-const PROMIS_A=[['heidi','Heidi Klum'],['hummels','Mats Hummels'],['queen','Queen Elizabeth II.'],['obama','Barack Obama'],['merkel','Angela Merkel'],['jogi','Jogi Löw']];
-const PROMIS_B=[['luke','Luke Mockridge'],['daniela','Daniela'],['trump','Donald Trump'],['dirk','Dirk'],['ehrlich','Ehrlich Brothers'],['nena','Nena'],['pegel','Pegel'],['revolverheld','Revolverheld']];
 const SCHAETZ=[
   {type:'num',q:'Wie viele Knochen hat ein erwachsener Mensch?',a:206,unit:'Knochen'},
   {type:'measure',q:'Ein Spieler pro Team zeichnet nacheinander einen Strich an die Tafel, der genau <b>40 cm</b> lang ist – ohne Lineal!',a:40,unit:'cm',lab:'Gemessene Länge',mat:'Kreide/Boardmarker, Maßband'},
@@ -829,26 +828,6 @@ const HOOPS=[[700,230],[800,200],[620,260],[860,280],[740,180],[680,250]];
 /* ============ Die Spiele ============ */
 const GAMES=[];
 
-/* Wer ist es? (Spiel 1 und 15) – mit Buzzern */
-function promisGame(list,mode){
-  return ctx=>{
-    const items=list;
-    rounds(ctx,{n:items.length,buzz:true,buzzHint:'Wer ist es?',
-      ready:(i,a)=>{a.innerHTML=`<div class="huge">🕵️❓</div><div class="hint">${mode==='blur'?'Das Bild wird langsam scharf.':'Die Kacheln verschwinden nach und nach.'} Wer zuerst buzzert und richtig rät, bekommt den Punkt!</div>`},
-      begin:(i,a)=>{
-        a.innerHTML='';const pic=el('div','pic');const img=new Image();img.alt='Wer ist es?';pic.append(img);a.append(pic);peek(a,esc(items[i][1]),true);
-        fitInto(ctx,a,pic,img);img.src=IMG+'promis/'+items[i][0]+'.jpg';
-        if(mode==='blur'){let b=26;img.style.filter=`blur(${b}px)`;
-          const id=ctx.every(()=>{b=Math.max(0,b-26/240);img.style.filter=b>0?`blur(${b}px)`:'none';if(b<=0)clearInterval(id)},100);return()=>clearInterval(id)}
-        const tl=el('div','tiles');const tiles=[];for(let k=0;k<60;k++){const t=el('i');tiles.push(t);tl.append(t)}pic.append(tl);
-        const order=tiles.map((_,q)=>tiles[(q*37+11)%60]);let k=0;
-        const id=ctx.every(()=>{if(k<order.length)order[k++].classList.add('gone');else clearInterval(id)},420);return()=>clearInterval(id);
-      },
-      reveal:(i,a)=>{const pic=a.querySelector('.pic');if(!pic)return;const img=pic.querySelector('img');img.style.filter='none';const tl=pic.querySelector('.tiles');if(tl)tl.remove();pic.append(el('div','cap',esc(items[i][1])))}
-    });
-  };
-}
-GAMES.push({id:1,title:'Wer ist es?',icon:'🕵️',players:'3 Spieler',rules:'Ein berühmtes Gesicht erscheint – zuerst ganz verschwommen, dann immer schärfer. <b>Wer zuerst buzzert</b> und den richtigen Namen nennt, bekommt den Punkt. Ein falscher Name sperrt den Buzzer, dann darf das andere Team.',run:promisGame(PROMIS_A,'blur')});
 
 GAMES.push({id:2,title:'Käsekästchen',icon:'🧀',players:'2 Spieler',rules:'Abwechselnd verbindet ihr zwei Punkte mit einer Linie. <b>Wer ein Kästchen schließt</b>, bekommt es – und darf gleich noch einmal! Wer am Ende die meisten Kästchen hat, gewinnt.',run:ctx=>{
   const N=5,C=90,M=40,sz=N*C+2*M;let cur=0;const owner=[];const H=[],V=[];
@@ -1188,7 +1167,6 @@ GAMES.push({id:14,title:'Salat',icon:'🥗',players:'3 Spieler',mat:['Zettel und
   });
 }});
 
-GAMES.push({id:15,title:'Wer ist es? – Finale',icon:'🎤',players:'3 Spieler',rules:'Das große Finale! Wieder erscheinen berühmte Gesichter – diesmal hinter <b>Kacheln, die nach und nach verschwinden</b>. Wer zuerst <b>buzzert</b> und den richtigen Namen nennt, bekommt den Punkt.',run:promisGame(PROMIS_B,'tiles')});
 
 /* Flaggen-Duell (neu) – Flaggen als SVG, mit Buzzern */
 const fh=(...c)=>c.map((x,i)=>`<rect y="${i*20/c.length}" width="30" height="${20/c.length+.05}" fill="${x}"/>`).join('');
@@ -1266,7 +1244,6 @@ GAMES.push({id:0,title:'Wortkette',icon:'⛓️',players:'3 Spieler',rules:'Ein 
 /* ============================================================
    NEUE SPIELE (Wissen, Gedächtnis, Geschick, Spaß)
    ============================================================ */
-const FINALE='Wer ist es? – Finale';
 
 /* ---- Bausteine für Geschicklichkeitsspiele ---- */
 /* Versuche mit ✔ / ✘ (z. B. 10 Würfe) */
@@ -1384,16 +1361,6 @@ GAMES.push({title:'Zuordnen',icon:'🔗',players:'2 Spieler',rules:'Links stehen
     ready:(i,a)=>{a.innerHTML=`<div class="turn" style="--tc:var(--c${i%2})">${tn(i%2)} ist dran</div><div class="hint">Thema: ${esc(ZUORD[i][0])}</div>`},
     begin:(i,a)=>{const z=ZUORD[i];const rows=z[2].map(k=>z[1][k][1]);a.innerHTML=`<div class="turn" style="--tc:var(--c${i%2})">${tn(i%2)} – ${esc(z[0])}</div><div class="zt">${z[1].map((p,k)=>`<div><i>${k+1}</i>${esc(p[0])}</div><div><i>${L[k]}</i>${esc(rows[k])}</div>`).join('')}</div>`},
     reveal:(i,a)=>{const z=ZUORD[i];const letter=k=>L[z[2].indexOf(k)];a.innerHTML=`<div class="hint">Lösung (${esc(z[0])}):</div><div class="zt">${z[1].map((p,k)=>`<div><i>${k+1}</i>${esc(p[0])}</div><div><i>${letter(k)}</i>${esc(p[1])}</div>`).join('')}</div>`}});
-}});
-
-/* Wann war das? – die erlaubte Abweichung schrumpft mit der Zeit */
-const WANN=[['Der Seefahrer Christoph Kolumbus erreicht Amerika.',1492],['Das Passagierschiff „Titanic“ sinkt.',1912],['Der erste Mensch betritt den Mond.',1969],['Die Mauer in Berlin fällt.',1989],['Euro-Münzen und -Scheine kommen in Umlauf.',2002],['Das erste iPhone kommt auf den Markt.',2007]];
-GAMES.push({title:'Wann war das?',icon:'📅',players:'2 Spieler',rules:'Ein <b>Ereignis</b> erscheint – <b>in welchem Jahr</b> war das? Die erlaubte Abweichung <b>schrumpft</b>, solange ihr wartet: Wer früh buzzert, darf noch weit danebenliegen! Wer zuerst buzzert und mit seinem Jahr in der erlaubten Abweichung liegt, bekommt den Punkt.',run:ctx=>{
-  const TOL=30;
-  rounds(ctx,{n:WANN.length,secs:TOL,buzz:true,buzzHint:'Jahr nennen!',
-    begin:(i,a,o)=>{a.innerHTML=`<div class="big" style="font-size:2.8rem;max-width:56rem">${esc(WANN[i][0])}</div><div class="big" style="font-size:2.2rem;color:var(--gold)">Erlaubte Abweichung: ± <span id="tol">${TOL}</span> Jahre</div>`;peek(a,WANN[i][1]);
-      const id=ctx.every(()=>{const e=$('tol');if(e)e.textContent=o.timer?o.timer.left:0},150);return()=>clearInterval(id)},
-    reveal:(i,a)=>{a.innerHTML=`<div class="big" style="font-size:2.2rem;max-width:56rem">${esc(WANN[i][0])}</div><div class="answer">${WANN[i][1]}</div>`}});
 }});
 
 /* Wer weiß mehr? */
@@ -1578,29 +1545,28 @@ GAMES.push({title:'Halli Galli',icon:'🔔',players:'1 Spieler',rules:'Beide Tea
    [Spielart, Minuten im kurzen Spiel, Minuten im langen Spiel] – inklusive Regeln erklären
    ============================================================ */
 const META={
-  'Wer ist es?':['wissen',5,5],'Schätzen':['wissen',6,8],'Flaggen-Duell':['wissen',4,4],'Hin und her':['wissen',6,6],'Kettenmathe':['wissen',6,6],'Salat':['wissen',5,5],'Wortkette':['wissen',5,5],
-  'Blamieren oder Kassieren':['wissen',5,6],'Stimmt’s?':['wissen',4,4],'Zuordnen':['wissen',5,5],'Wann war das?':['wissen',5,5],'Wer weiß mehr?':['wissen',5,5],'Wer lügt?':['wissen',5,5],'Wo liegt was?':['wissen',5,5],'Graphen erkennen':['wissen',5,5],'Musik rückwärts':['wissen',5,6],
+  'Schätzen':['wissen',6,8],'Flaggen-Duell':['wissen',4,4],'Hin und her':['wissen',6,6],'Kettenmathe':['wissen',6,6],'Salat':['wissen',5,5],'Wortkette':['wissen',5,5],
+  'Blamieren oder Kassieren':['wissen',5,6],'Stimmt’s?':['wissen',4,4],'Zuordnen':['wissen',5,5],'Wer weiß mehr?':['wissen',5,5],'Wer lügt?':['wissen',5,5],'Wo liegt was?':['wissen',5,5],'Graphen erkennen':['wissen',5,5],'Musik rückwärts':['wissen',5,6],
   'Fehlersuche':['gedaechtnis',6,7],'Merkduell':['gedaechtnis',5,5],'Bilder merken':['gedaechtnis',5,5],'Sätze merken':['gedaechtnis',5,5],
   'Bottle Flip':['geschick',4,4],'Becherturm':['geschick',4,4],'Kugel-Tausch':['geschick',4,4],'Anspitzen':['geschick',3,3],'Dosenwerfen':['geschick',4,4],'Ring-Ball':['geschick',4,4],'Flummis':['geschick',4,4],'Klötze stapeln':['geschick',4,4],'Engelchen':['geschick',4,4],'Bilboquet':['geschick',4,4],'Ball saugen':['geschick',4,4],'Ball wedeln':['geschick',4,4],
   'Turbo-Rennen':['spass',3,3],'Basketball':['spass',5,5],'Montagsmaler':['spass',6,7],'Stirnraten':['spass',4,4],'Käsekästchen':['spass',6,6],'Halli Galli':['spass',4,4],'Das Rad':['spass',4,4]
 };
-META[FINALE]=['wissen',6,6];
 const CATS={wissen:'🧠 Wissen',gedaechtnis:'🧩 Gedächtnis',geschick:'🎯 Geschick',spass:'🎲 Spaß'};
 const ALL=GAMES.slice();
 const MODES={
-  short:{name:'Kurzes Spiel',time:'ca. 45 Minuten',n:9,range:[39,45],quota:{wissen:3,gedaechtnis:1,geschick:2,spass:2}},
-  long:{name:'Langes Spiel',time:'höchstens 75 Minuten',n:14,range:[64,75],quota:{wissen:5,gedaechtnis:2,geschick:3,spass:3}}
+  short:{name:'Kurzes Spiel',time:'ca. 45 Minuten',n:9,range:[39,45],quota:{wissen:4,gedaechtnis:1,geschick:2,spass:2}},
+  long:{name:'Langes Spiel',time:'höchstens 75 Minuten',n:14,range:[64,75],quota:{wissen:6,gedaechtnis:2,geschick:3,spass:3}}
 };
 const minOf=(t,m)=>META[t][m==='short'?1:2];
 function drawLineup(m){
   const M=MODES[m];
-  const pool=ALL.filter(g=>g.title!==FINALE&&!PREF.excl.includes(g.title));
+  const pool=ALL.filter(g=>!PREF.excl.includes(g.title)&&!(PREF.grade!=='high'&&g.title==='Graphen erkennen'));
   let best=null,bestD=1e9;
   for(let k=0;k<600;k++){
     const sel=[];
     for(const c in M.quota)sel.push(...shuffle(pool.filter(g=>META[g.title][0]===c)).slice(0,M.quota[c]));
-    while(sel.length<M.n-1){const rest=pool.filter(g=>!sel.includes(g));if(!rest.length)break;sel.push(pick(rest))}
-    const mins=sel.reduce((a,g)=>a+minOf(g.title,m),minOf(FINALE,m));
+    while(sel.length<M.n){const rest=pool.filter(g=>!sel.includes(g));if(!rest.length)break;sel.push(pick(rest))}
+    const mins=sel.reduce((a,g)=>a+minOf(g.title,m),0);
     const d=mins<M.range[0]?M.range[0]-mins:mins>M.range[1]?mins-M.range[1]:0;
     if(d<bestD){best=sel;bestD=d}
     if(d===0)break;
@@ -1608,7 +1574,7 @@ function drawLineup(m){
   // Reihenfolge mischen, möglichst nie zwei gleiche Spielarten hintereinander
   let order=shuffle(best);
   for(let k=0;k<200;k++){if(order.every((g,i)=>i===0||META[g.title][0]!==META[order[i-1].title][0]))break;order=shuffle(best)}
-  return order.map(g=>g.title).concat(FINALE);
+  return order.map(g=>g.title);
 }
 function modeStats(m){const l=S.lineups&&S.lineups[m],n=l?l.length:MODES[m].n,total=n*(n+1)/2;return{n,total,win:Math.floor(total/2)+1}}
 function setMode(m){
@@ -1629,7 +1595,7 @@ function buildInfo(){
   let h='<h2>📋 Alle Spiele, Fragen und Material</h2>';
   const mt=matTable(GAMES);
   h+=`<div class="g" id="infoMat"><h3>🧰 Material für diese Show (${esc(MODES[S.mode].name)}, ${GAMES.length} Spiele)</h3>`+(mt.length?'<table>'+mt.map(m=>`<tr><td>${esc(m[0])}</td><td class="meta">${esc(m[1].join(', '))}</td></tr>`).join('')+'</table>':'<p>Für diese Spielauswahl wird kein Material gebraucht.</p>')+'<p class="meta">Alles andere läuft digital. Sieh dir die Liste vor der Stunde an: Fehlt dir etwas, im Einrichtungsbildschirm „Spiele ausschließen“ und neu mischen.</p></div>';
-  h+=`<div class="g"><h3>Ablauf</h3><p>Das n-te Spiel bringt n Punkte. Wer mehr als die Hälfte aller Punkte hat – oder nicht mehr einzuholen ist – gewinnt. Pro Spiel zeigt die Seite zuerst nur den Titel, die Teams bestimmen ihre Spieler, dann werden die Regeln erklärt. Die Spiele werden bei jeder neuen Show <b>zufällig ausgewählt</b>: Anzahl und Mischung der Spielarten sind festgelegt (kurzes Spiel: 9 Spiele, ca. 45 Minuten; langes Spiel: 14 Spiele, höchstens 75 Minuten), das Finale ist immer das letzte Spiel.</p>
+  h+=`<div class="g"><h3>Ablauf</h3><p>Das n-te Spiel bringt n Punkte. Wer mehr als die Hälfte aller Punkte hat – oder nicht mehr einzuholen ist – gewinnt. Pro Spiel zeigt die Seite zuerst nur den Titel, die Teams bestimmen ihre Spieler, dann werden die Regeln erklärt. Die Spiele werden bei jeder neuen Show <b>zufällig ausgewählt</b>: Anzahl und Mischung der Spielarten sind festgelegt (kurzes Spiel: 9 Spiele, ca. 45 Minuten; langes Spiel: 14 Spiele, höchstens 75 Minuten).</p>
     <p>🔔 <b>Buzzer:</b> ${extBuzz()?(PREF.single?'Ein eigener Buzzer ist eingerichtet. Wer zuerst gedrückt hat, wird von der Lehrkraft ausgewählt.':'Zwei eigene Buzzer sind eingerichtet – ein Buzzer pro Team.'):'Die Kinder tippen auf die Bildschirm-Buzzer (oder Taste A / L). Mit eigenen Buzzern (im Einrichtungsbildschirm anlernen) müssen die Kinder nicht an die Tafel.'}</p></div>`;
   ['short','long'].forEach(m=>{const l=S.lineups&&S.lineups[m];if(!l)return;const st=modeStats(m);const min=l.reduce((a,t)=>a+minOf(t,m),0);
     h+=`<div class="g"><h3>${m==='short'?'⚡':'🏆'} ${MODES[m].name} – aktuelle Auswahl <span class="meta">(geschätzt ${min} Min · ${st.n} Spiele · ${st.total} Punkte · Sieg ab ${st.win})</span></h3><table>${l.map((t,i)=>{const g=ALL.find(x=>x.title===t);return `<tr><td>${i+1}. ${g.icon} ${esc(g.title)}</td><td class="meta">${CATS[META[t][0]]}</td><td class="meta">ca. ${minOf(t,m)} Min</td></tr>`}).join('')}</table></div>`});
@@ -1639,8 +1605,6 @@ function buildInfo(){
     h+=`<div class="g"><h3>${g.icon} ${esc(g.title)} <span class="meta">(${CATS[META[g.title][0]]} · ${esc(g.players)} pro Team${inL?' · in der aktuellen Auswahl':''}${PREF.excl.includes(g.title)?' · ausgeschlossen':''})</span></h3><div>${g.rules}</div>`;
     if(g.mat&&g.mat.length)h+=`<div class="meta">🧰 ${g.mat.map(esc).join(' · ')}</div>`;
     const T=g.title;
-    if(T==='Wer ist es?')h+='<div class="meta">Gesichter in dieser Reihenfolge:</div>'+li(PROMIS_A.map(p=>esc(p[1])));
-    if(T==='Wer ist es? – Finale')h+='<div class="meta">Gesichter in dieser Reihenfolge (Namen bitte prüfen):</div>'+li(PROMIS_B.map(p=>esc(p[1])));
     if(T==='Flaggen-Duell')h+='<div class="meta">Die 8 Flaggen in dieser Reihenfolge:</div>'+li(FLAGS.slice(0,8).map(f=>`<svg viewBox="0 0 30 20" width="36" height="24" style="vertical-align:middle;margin-right:.5rem">${f[1]}</svg>${esc(f[0])}`));
     if(T==='Schätzen')h+='<div class="meta">Aufgaben mit Lösung (Kurzes Spiel: Nr. 2, 3, 4, 8 · Langes Spiel: Nr. 2, 3, 4, 5, 6, 8):</div>'+li(SCHAETZ.map((s,i)=>`<b>${i+1}.</b> `+(s.type==='angle'?`Winkel schätzen (gezeichnet sind ${s.a}°) → <b>${s.a}°</b>`:s.type==='grid'?`Fläche auf Kästchenpapier (L-Figur ${s.W}×${s.H} ohne ${s.w}×${s.h}) → <b>${s.W*s.H-s.w*s.h} Kästchen</b>`:`${s.q} → <b>${s.a} ${esc(s.unit)}</b>`)));
     if(T==='Fehlersuche')h+='<div class="meta">Bilder in fester Reihenfolge (Kurzes Spiel: Bild 1–5, Langes Spiel: Bild 1–6). Links Rätsel, rechts Lösung mit rotem Kreis:</div>'+li([1,2,3,4,5,6,7,8].map(i=>'Bild '+i+': <img src="schlag-den-gegner/fehler/'+(2*i-1)+'.jpg" style="height:7rem;vertical-align:middle;border-radius:.4rem"> <img src="schlag-den-gegner/fehler/'+(2*i)+'.jpg" style="height:7rem;vertical-align:middle;border-radius:.4rem">'));
@@ -1653,7 +1617,6 @@ function buildInfo(){
     if(T==='Blamieren oder Kassieren')h+='<div class="meta">Kategorien mit je 2 Fragen: Tiere, Geografie, Sport, Natur, Mathe, Deutsch – die Fragen stehen mit Antwort im Spiel selbst (Knopf „Lösung (Lehrkraft)“).</div>';
     if(T==='Stimmt’s?')h+='<div class="meta">Behauptungen in dieser Reihenfolge:</div>'+li(STIMMT.map(s=>esc(s[0])+' → <b>'+(s[1]?'stimmt':'stimmt nicht')+'</b> ('+esc(s[2])+')'));
     if(T==='Zuordnen')h+='<div class="meta">Die 4 Aufgaben:</div>'+li(ZUORD.map(z=>'<b>'+esc(z[0])+':</b> '+z[1].map(p=>esc(p[0])+' – '+esc(p[1])).join(', ')));
-    if(T==='Wann war das?')h+='<div class="meta">Ereignisse in dieser Reihenfolge:</div>'+li(WANN.map(w=>esc(w[0])+' → <b>'+w[1]+'</b>'));
     if(T==='Wer lügt?')h+='<div class="meta">Aussagen in dieser Reihenfolge (die wahre ist markiert):</div>'+li(LUEGE.map(l=>l[0].map((s,k)=>(k===l[1]?'<b>✔ ':'')+'ABC'[k]+': '+esc(s)+(k===l[1]?'</b>':'')).join(' · ')));
     if(T==='Graphen erkennen')h+='<div class="meta">Graphen in dieser Reihenfolge:</div>'+li(GRAPHEN.map(g=>esc(g[0])+' → <b>'+esc(g[1])+'</b>'));
     if(T==='Musik rückwärts')h+='<div class="meta">Lieder in dieser Reihenfolge:</div><div>'+SONGS.slice(0,5).map(s=>esc(s[0])).join(' · ')+'</div>';
