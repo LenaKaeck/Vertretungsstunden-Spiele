@@ -739,10 +739,10 @@ function rounds(ctx,cfg){
   top.append(topTxt);mid.append(tally,top,area,msg,ctl);
   let bz=null;
   if(cfg.buzz){bz=Buzzers(ctx,onBuzz);st.append(bz.els[0],mid,bz.els[1])}else st.append(mid);
-  let i=0,pts=[0,0],timer=null,cleanup=null,buzzed=-1;
+  let i=0,pts=[0,0],timer=null,cleanup=null,buzzed=-1,shown=false;
   ctx.sc=[0,0];ctx.setScore(pts,false);
   function ready(){
-    if(cleanup){cleanup();cleanup=null}
+    if(cleanup){cleanup();cleanup=null}shown=false;
     topTxt.textContent=`Runde ${i+1} von ${cfg.n}`;area.innerHTML='';ctl.innerHTML='';msg.innerHTML='';
     const old=top.querySelector('.timer');if(old)old.remove();timer=null;
     if(cfg.secs){timer=Timer(ctx,cfg.secs,()=>{});top.append(timer.el)}
@@ -751,7 +751,9 @@ function rounds(ctx,cfg){
     if(cfg.noBegin){begin();return}
     ctl.append(btn(cfg.beginLabel||'▶ Los!','gold big',begin));
   }
-  function revealBtn(){ctl.innerHTML='';ctl.append(btn(cfg.buzz?'👁 Auflösen (keiner weiß es)':(cfg.revealLabel||'👁 Auflösen'),'gold big',()=>reveal(-1)))}
+  function showSol(){if(shown)return;shown=true;if(timer)timer.stop();if(cleanup){cleanup();cleanup=null}cfg.reveal(i,area)}
+  function choose(){showSol();if(bz)bz.close();msg.innerHTML='Wer hatte recht?';ctl.innerHTML='';ctl.append(btn(`✔ ${tn(0)}`,'t0 big',()=>reveal(0)),btn('✘ Keiner','big',()=>reveal(-1)),btn(`✔ ${tn(1)}`,'t1 big',()=>reveal(1)))}
+  function revealBtn(){ctl.innerHTML='';ctl.append(btn(cfg.buzz?'👁 Lösung anzeigen':(cfg.revealLabel||'👁 Lösung anzeigen'),'gold big',()=>cfg.buzz?choose():reveal(-1)))}
   function begin(){
     sfx.start();
     const r=cfg.begin(i,area,{timer});if(typeof r==='function')cleanup=r;
@@ -763,15 +765,15 @@ function rounds(ctx,cfg){
     buzzed=t;if(timer)timer.stop();
     msg.innerHTML=`🔔 ${tc(t)} <span style="font-size:.7em;color:var(--muted)">${esc(cfg.buzzHint||'Antwort nennen!')}</span>`;
     ctl.innerHTML='';
-    ctl.append(btn('✔ Richtig','gold big',()=>reveal(t)),btn('✘ Falsch','big',()=>{
+    ctl.append(btn('✔ Richtig','gold big',()=>reveal(t)),btn('👁 Lösung anzeigen','ghost big',choose),btn('✘ Falsch','big',()=>{
       if(cfg.blame){sfx.wrong();reveal(1-t,`✘ ${tc(t)} war falsch – Punkt für ${tc(1-t)}!`);return}
       sfx.wrong();bz.lockOut(t);msg.innerHTML=`✘ ${tc(t)} war falsch – ${tc(1-t)} darf noch!`;
       if(bz.allLocked()){reveal(-1)}else{bz.open();if(timer&&timer.left>0)timer.start();revealBtn()}}));
   }
   function reveal(w,txt){
-    if(timer)timer.stop();if(cleanup){cleanup();cleanup=null}
+    showSol();
     if(bz)bz.close();
-    cfg.reveal(i,area);ctl.innerHTML='';
+    ctl.innerHTML='';
     if(cfg.buzz){
       msg.innerHTML=txt||(w>=0?`✔ Punkt für ${tc(w)}!`:'Keiner hat es gewusst.');
       if(w>=0){pts[w]++;sfx.ding();ctx.setScore(pts,false)}else sfx.wrong();
@@ -1025,7 +1027,7 @@ GAMES.push({id:9,title:'Hin und her',icon:'🪢',players:'3 Spieler',rules:'Das 
   }
   function onBuzz(t){
     msg.innerHTML=`🔔 ${tc(t)}`;ctl.innerHTML='';
-    ctl.append(btn('✔ Richtig','gold big',()=>{bz.close();$('sol').innerHTML='<div class="answer">'+esc(qq.a)+'</div>';pull(t)}),
+    ctl.append(btn('👁 Lösung anzeigen','ghost big',()=>{$('sol').innerHTML='<div class="answer">'+esc(qq.a)+'</div>'}),btn('✔ Richtig','gold big',()=>{bz.close();$('sol').innerHTML='<div class="answer">'+esc(qq.a)+'</div>';pull(t)}),
       btn('✘ Falsch','big',()=>{sfx.wrong();bz.lockOut(t);if(bz.allLocked()){bz.close();msg.innerHTML='Niemand wusste es.';$('sol').innerHTML='<div class="answer">'+esc(qq.a)+'</div>';ctl.innerHTML='';ctl.append(btn('Weiter ▶','gold big',newQ))}else{msg.innerHTML=`✘ ${tc(t)} falsch – ${tc(1-t)} darf noch!`;bz.open();ctl.innerHTML='';ctl.append(btn('👁 Lösung zeigen','ghost',()=>{$('sol').innerHTML='<div class="answer">'+esc(qq.a)+'</div>'}))}}));
   }
   function pull(t){pos+=t===0?-1:1;place();sfx.pull();ctl.innerHTML='';
