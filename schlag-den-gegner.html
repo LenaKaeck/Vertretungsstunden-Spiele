@@ -518,7 +518,7 @@ function buildSetup(){
   ['short','long'].forEach(m=>{const st=modeStats(m);const b=el('button','mode'+(S.mode===m?' on':''),`<b>${m==='short'?'⚡':'🏆'} ${MODES[m].name}</b><span>${MODES[m].time} reine Spielzeit · ${st.n} Spiele · Sieg ab ${st.win} von ${st.total} Punkten</span>`);b.onclick=()=>{S.mode=m;setMode(m);save();buildSetup()};mb.append(b)});
   // Buzzer und Spielauswahl
   const sr=$('setrow');sr.innerHTML='';
-  const bx=el('div','sbox');bx.innerHTML=`<h4>🔔 Buzzer</h4><div>${extBuzz()?(PREF.single?`Ein eigener Buzzer (Taste ${esc(PREF.keyNames[0])})`:`Zwei eigene Buzzer (${esc(PREF.keyNames[0])} und ${esc(PREF.keyNames[1])})`):'Buzzer auf dem Bildschirm'}</div>`;
+  const bx=el('div','sbox');bx.innerHTML=`<h4>🔔 Buzzer</h4><div>${extBuzz()?(PREF.single?`Ein eigener Buzzer (Taste ${esc(PREF.keyNames[0])})`:`Zwei eigene Buzzer (${esc(PREF.keyNames[0])} und ${esc(PREF.keyNames[1])})`):'Buzzer ohne Kabel – du tippst an, welches Team zuerst war'}</div>`;
   bx.append(btn('⚙ Buzzer einstellen','small',openBuzzSettings));
   const lx=el('div','sbox');lx.innerHTML=`<h4>🎲 Spiele dieser Show (${GAMES.length})</h4>`;
   const ch=el('div','chips');GAMES.forEach(g=>ch.append(el('span','chip'+(g.id===GAMES.length?' fin':''),`${g.icon} ${esc(g.title)}`)));lx.append(ch);
@@ -543,7 +543,7 @@ function openBuzzSettings(){
   function draw(){
     m.innerHTML='<div>🔔 Buzzer einstellen</div>';
     const r1=el('div','mrow');
-    [['screen','Auf dem Bildschirm'],['ext','Eigener Buzzer (USB / Bluetooth)']].forEach(([v,t])=>{const l=el('label','',`<input type="radio" name="bm" ${PREF.buzz===v?'checked':''}> ${t}`);l.querySelector('input').onchange=()=>{PREF.buzz=v;savePref();draw()};r1.append(l)});
+    [['screen','Buzzer ohne Kabel (Lehrkraft tippt das Team an)'],['ext','Eigener Buzzer (USB / Bluetooth)']].forEach(([v,t])=>{const l=el('label','',`<input type="radio" name="bm" ${PREF.buzz===v?'checked':''}> ${t}`);l.querySelector('input').onchange=()=>{PREF.buzz=v;savePref();draw()};r1.append(l)});
     m.append(r1);
     if(PREF.buzz==='ext'){
       const r2=el('div','mrow');
@@ -716,7 +716,7 @@ function Buzzers(ctx,onBuzz,opt){
   const ext=extBuzz()&&!(PREF.single&&opt.multi);   // bei Tipp-Spielen braucht jedes Team seinen eigenen Buzzer
   const single=ext&&PREF.single;
   const b=[0,1].map(t=>{const x=el('button','buzz off'+(opt.gas?' gas':''));x.style.setProperty('--tc','var(--c'+t+')');
-    x.innerHTML=`<span class="bi">${opt.icon||'🔔'}</span><span class="bn">${tn(t)}</span><span class="bk">Taste ${t?'L':'A'}</span>`;
+    x.innerHTML=`<span class="bi">${opt.icon||'🔔'}</span><span class="bn">${tn(t)}</span><span class="bk">${opt.multi||ext?'Taste '+(t?'L':'A'):'war zuerst'}</span>`;
     x.addEventListener('pointerdown',e=>{e.preventDefault();press(t)});return x});
   function press(t){if(!open||locked[t])return;if(!opt.multi){open=false}sfx.buzzer(t);if(opt.multi){onBuzz(t);return}
     refresh();b[t].classList.add('hit');b.forEach((x,k)=>{if(k!==t)x.classList.add('off')});onBuzz(t)}
@@ -1598,7 +1598,7 @@ function buildInfo(){
   const mt=matTable(GAMES);
   h+=`<div class="g" id="infoMat"><h3>🧰 Material für diese Show (${esc(MODES[S.mode].name)}, ${GAMES.length} Spiele)</h3>`+(mt.length?'<table>'+mt.map(m=>`<tr><td>${esc(m[0])}</td><td class="meta">${esc(m[1].join(', '))}</td></tr>`).join('')+'</table>':'<p>Für diese Spielauswahl wird kein Material gebraucht.</p>')+'<p class="meta">Alles andere läuft digital. Sieh dir die Liste vor der Stunde an: Fehlt dir etwas, im Einrichtungsbildschirm „Spiele ausschließen“ und neu mischen.</p></div>';
   h+=`<div class="g"><h3>Ablauf</h3><p>Das n-te Spiel bringt n Punkte. Wer mehr als die Hälfte aller Punkte hat – oder nicht mehr einzuholen ist – gewinnt. Pro Spiel zeigt die Seite zuerst nur den Titel, die Teams bestimmen ihre Spieler, dann werden die Regeln erklärt. Die Spiele werden bei jeder neuen Show <b>zufällig ausgewählt</b>: Anzahl und Mischung der Spielarten sind festgelegt (kurzes Spiel: 9 Spiele, ca. 45 Minuten; langes Spiel: 14 Spiele, höchstens 75 Minuten).</p>
-    <p>🔔 <b>Buzzer:</b> ${extBuzz()?(PREF.single?'Ein eigener Buzzer ist eingerichtet. Wer zuerst gedrückt hat, wird von der Lehrkraft ausgewählt.':'Zwei eigene Buzzer sind eingerichtet – ein Buzzer pro Team.'):'Die Kinder tippen auf die Bildschirm-Buzzer (oder Taste A / L). Mit eigenen Buzzern (im Einrichtungsbildschirm anlernen) müssen die Kinder nicht an die Tafel.'}</p></div>`;
+    <p>🔔 <b>Buzzer:</b> ${extBuzz()?(PREF.single?'Ein eigener Buzzer ist eingerichtet. Wer zuerst gedrückt hat, wird von der Lehrkraft ausgewählt.':'Zwei eigene Buzzer sind eingerichtet – ein Buzzer pro Team.'):'Die Kinder drücken ihren Buzzer. Die Lehrkraft tippt dann am Bildschirm das Team an, das zuerst war (oder Taste A / L).'}</p></div>`;
   ['short','long'].forEach(m=>{const l=S.lineups&&S.lineups[m];if(!l)return;const st=modeStats(m);const min=l.reduce((a,t)=>a+minOf(t,m),0);
     h+=`<div class="g"><h3>${m==='short'?'⚡':'🏆'} ${MODES[m].name} – aktuelle Auswahl <span class="meta">(geschätzt ${min} Min · ${st.n} Spiele · ${st.total} Punkte · Sieg ab ${st.win})</span></h3><table>${l.map((t,i)=>{const g=ALL.find(x=>x.title===t);return `<tr><td>${i+1}. ${g.icon} ${esc(g.title)}</td><td class="meta">${CATS[META[t][0]]}</td><td class="meta">ca. ${minOf(t,m)} Min</td></tr>`}).join('')}</table></div>`});
   h+='<h2 style="margin-top:1.4rem">Alle Spiele im Pool</h2>';
