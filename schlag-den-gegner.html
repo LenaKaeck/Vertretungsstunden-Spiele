@@ -431,7 +431,7 @@ let S=fresh();
 try{const j=JSON.parse(localStorage.getItem('sdg-state4')||'null');if(j&&j.names)S=Object.assign(fresh(),j)}catch(e){}
 function save(){try{localStorage.setItem('sdg-state4',JSON.stringify(S))}catch(e){}}
 /* Einstellungen, die auch nach „Neue Show“ bleiben: Buzzer-Tasten und ausgeschlossene Spiele */
-let PREF={buzz:'screen',keys:['',''],keyNames:['',''],single:false,excl:[],grade:'low'};
+let PREF={buzz:'screen',keys:['',''],keyNames:['',''],single:false,excl:[],grade:'low',nomat:false};
 try{const j=JSON.parse(localStorage.getItem('sdg-pref1')||'null');if(j)PREF=Object.assign(PREF,j)}catch(e){}
 function savePref(){try{localStorage.setItem('sdg-pref1',JSON.stringify(PREF))}catch(e){}}
 /* Eigener Buzzer aktiv? (zwei Buzzer, oder ein Buzzer, dann wählt die Lehrkraft das Team) */
@@ -525,7 +525,8 @@ function buildSetup(){
   const lr=el('div','row');
   lr.append(btn('🎲 Neu mischen','small',()=>{const go=()=>{reshuffle();buildSetup()};Object.keys(S.results).length?ask('Neu mischen startet eine neue Show – der Spielstand geht verloren. Fortfahren?',go):go()}),
     btn('🧰 Material','small',()=>openInfo('mat')),btn('🚫 Spiele ausschließen','small',openExclude),
-    btn(PREF.grade==='high'?'🎓 Ab Klasse 9 (mit Graphen)':'🎓 Klasse 5–8 (ohne Graphen)','small',()=>{const go=()=>{PREF.grade=PREF.grade==='high'?'low':'high';savePref();reshuffle();buildSetup()};Object.keys(S.results).length?ask('Die Klassenstufe ändern startet eine neue Show – der Spielstand geht verloren. Fortfahren?',go):go()}));
+    btn(PREF.grade==='high'?'🎓 Ab Klasse 9 (mit Graphen)':'🎓 Klasse 5–8 (ohne Graphen)','small',()=>{const go=()=>{PREF.grade=PREF.grade==='high'?'low':'high';savePref();S.lineups={};reshuffle();buildSetup()};Object.keys(S.results).length?ask('Die Klassenstufe ändern startet eine neue Show – der Spielstand geht verloren. Fortfahren?',go):go()}),
+    btn(PREF.nomat?'🧺 Ohne Material: AN':'🧺 Ohne Material: AUS','small',()=>{const go=()=>{PREF.nomat=!PREF.nomat;savePref();S.lineups={};reshuffle();buildSetup()};Object.keys(S.results).length?ask('Die Spielauswahl ändern startet eine neue Show – der Spielstand geht verloren. Fortfahren?',go):go()}));
   lx.append(lr);
   sr.append(bx,lx);
 }
@@ -1562,7 +1563,7 @@ const MODES={
 const minOf=(t,m)=>META[t][m==='short'?1:2];
 function drawLineup(m){
   const M=MODES[m];
-  const pool=ALL.filter(g=>!PREF.excl.includes(g.title)&&!(PREF.grade!=='high'&&g.title==='Graphen erkennen'));
+  const pool=ALL.filter(g=>!PREF.excl.includes(g.title)&&!(PREF.grade!=='high'&&g.title==='Graphen erkennen')&&!(PREF.nomat&&(g.mat||[]).some(t=>!t.includes('optional'))));
   let best=null,bestD=1e9;
   for(let k=0;k<600;k++){
     const sel=[];
@@ -1597,6 +1598,24 @@ function buildInfo(){
   let h='<h2>📋 Alle Spiele, Fragen und Material</h2>';
   const mt=matTable(GAMES);
   h+=`<div class="g" id="infoMat"><h3>🧰 Material für diese Show (${esc(MODES[S.mode].name)}, ${GAMES.length} Spiele)</h3>`+(mt.length?'<table>'+mt.map(m=>`<tr><td>${esc(m[0])}</td><td class="meta">${esc(m[1].join(', '))}</td></tr>`).join('')+'</table>':'<p>Für diese Spielauswahl wird kein Material gebraucht.</p>')+'<p class="meta">Alles andere läuft digital. Sieh dir die Liste vor der Stunde an: Fehlt dir etwas, im Einrichtungsbildschirm „Spiele ausschließen“ und neu mischen.</p></div>';
+  h+='<div class="g"><h3>📦 Allgemeine Materialliste (reicht für alle Spiele)</h3><table>'+[
+    ['30 Becher (Papp- oder Plastikbecher)','Becherturm, Dosenwerfen, Kugel-Tausch, Flummis, Engelchen'],
+    ['2 Becher mit Ball an ca. 30 cm Schnur (selbstgebaut)','Bilboquet'],
+    ['ca. 20 Papierkugeln','Dosenwerfen, Ring-Ball'],
+    ['12 rote und 12 blaue kleine Kugeln (Murmeln, Knete, Papier)','Kugel-Tausch'],
+    ['ca. 40 leichte Kügelchen (Papierschnipsel, Watte, Styropor)','Ball saugen'],
+    ['Strohhalme (für jede Person ein neuer) und 2 Schalen','Ball saugen'],
+    ['2 Tischtennisbälle, 2 Hefte, Klebeband','Ball wedeln'],
+    ['2 Flummis','Flummis'],
+    ['1 Reifen oder Papierkorb','Ring-Ball'],
+    ['6 gleiche Klötze (z. B. Radiergummis) und 4 Lineale','Klötze stapeln'],
+    ['2 ungespitzte Bleistifte mit Filzstift-Strich, 2 Spitzer','Anspitzen'],
+    ['2 Plastikflaschen (0,5 l), halb mit Wasser','Bottle Flip'],
+    ['Maßband und Seil (ca. 3 m)','Schätzen'],
+    ['Kreide oder Boardmarker','Schätzen, Montagsmaler'],
+    ['Papier und Stifte','Engelchen (Papierfiguren), Kettenmathe, Salat'],
+    ['2 Buzzer, Tafel oder Beamer mit Ton','alle Quizspiele']
+  ].map(m=>`<tr><td>${m[0]}</td><td class="meta">${m[1]}</td></tr>`).join('')+'</table></div>';
   h+=`<div class="g"><h3>Ablauf</h3><p>Das n-te Spiel bringt n Punkte. Wer mehr als die Hälfte aller Punkte hat – oder nicht mehr einzuholen ist – gewinnt. Pro Spiel zeigt die Seite zuerst nur den Titel, die Teams bestimmen ihre Spieler, dann werden die Regeln erklärt. Die Spiele werden bei jeder neuen Show <b>zufällig ausgewählt</b>: Anzahl und Mischung der Spielarten sind festgelegt (kurzes Spiel: 9 Spiele, ca. 45 Minuten; langes Spiel: 14 Spiele, höchstens 75 Minuten).</p>
     <p>🔔 <b>Buzzer:</b> ${extBuzz()?(PREF.single?'Ein eigener Buzzer ist eingerichtet. Wer zuerst gedrückt hat, wird von der Lehrkraft ausgewählt.':'Zwei eigene Buzzer sind eingerichtet – ein Buzzer pro Team.'):'Die Kinder drücken ihren Buzzer. Die Lehrkraft tippt dann am Bildschirm das Team an, das zuerst war (oder Taste A / L).'}</p></div>`;
   ['short','long'].forEach(m=>{const l=S.lineups&&S.lineups[m];if(!l)return;const st=modeStats(m);const min=l.reduce((a,t)=>a+minOf(t,m),0);
