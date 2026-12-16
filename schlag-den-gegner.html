@@ -90,16 +90,11 @@ h1,h2,h3{font-family:var(--head);margin:0;letter-spacing:.03em}
 .chip.pick:hover{border-color:var(--gold)}
 .mrow{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;align-items:center}
 .mrow label{display:flex;gap:.4rem;align-items:center;font-size:1.2rem;cursor:pointer}
-.mbox .keybox{font-family:var(--led);font-size:1.8rem;background:rgba(0,0,0,.45);border-radius:.8rem;padding:.1em .6em;min-width:7rem;display:inline-block}
 .mbox.wide{max-width:min(92vw,64rem);max-height:92vh;overflow:auto}
 .btn.ghost.tiny{font-size:1rem;padding:.2em .7em}
 .peek{margin-top:.4rem;font-size:1.1rem;color:var(--muted)}
 .peek b{color:var(--gold);font-size:1.3em}
 .peek.abs{position:absolute;right:.4rem;bottom:.2rem;margin:0;z-index:3;background:rgba(0,0,0,.55);border-radius:.8rem;padding:.1em .5em}
-#gStage.bzs.ext{grid-template-columns:5.5rem minmax(0,1fr) 5.5rem}
-.ext .buzz{pointer-events:none;box-shadow:inset 0 0 0 .3rem rgba(255,255,255,.35)}
-.ext .buzz .bi{font-size:2.6rem}.ext .buzz .bn,.ext .buzz .bk{display:none}
-.ext .buzz.hit .bn{display:block;position:absolute;writing-mode:vertical-rl;font-size:1.3rem}
 .fruit{background:#fff;color:#222;border-radius:1.4rem;border:.3rem solid var(--tc);padding:.6rem 1rem;min-width:11rem;min-height:12rem;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:3rem;line-height:1.15;box-shadow:0 .4rem 1.2rem rgba(0,0,0,.5);animation:popIn .3s both}
 .fruit small{font-size:.5em;color:#555;font-weight:800}
 .hgbox{display:flex;gap:2rem;justify-content:center;align-items:center}
@@ -431,13 +426,12 @@ let S=fresh();
 try{const j=JSON.parse(localStorage.getItem('sdg-state4')||'null');if(j&&j.names)S=Object.assign(fresh(),j)}catch(e){}
 function save(){try{localStorage.setItem('sdg-state4',JSON.stringify(S))}catch(e){}}
 /* Einstellungen, die auch nach „Neue Show“ bleiben: Buzzer-Tasten und ausgeschlossene Spiele */
-let PREF={buzz:'screen',keys:['',''],keyNames:['',''],single:false,excl:[],grade:'low',nomat:false};
+let PREF={buzz:'hand',excl:[],grade:'low',nomat:false};
 try{const j=JSON.parse(localStorage.getItem('sdg-pref1')||'null');if(j)PREF=Object.assign(PREF,j)}catch(e){}
 function savePref(){try{localStorage.setItem('sdg-pref1',JSON.stringify(PREF))}catch(e){}}
 /* Eigener Buzzer aktiv? (zwei Buzzer, oder ein Buzzer, dann wählt die Lehrkraft das Team) */
-const extBuzz=()=>PREF.buzz==='ext'&&!!PREF.keys[0]&&(PREF.single||!!PREF.keys[1]);
-const bzsCls=multi=>'bzs'+(extBuzz()&&!(PREF.single&&multi)?' ext':'');
-function keyLabel(e){const c=e.code||'';if(c==='Space')return 'Leertaste';if(c==='Enter'||c==='NumpadEnter')return 'Enter';if(/^Key/.test(c))return c.slice(3);if(/^Digit/.test(c))return c.slice(5);if(/^Numpad/.test(c))return 'Num '+c.slice(6);return e.key&&e.key.length>1?e.key:(e.key||c).toUpperCase()}
+const boardBuzz=()=>PREF.buzz==='board';
+const bzsCls=()=>'bzs';
 const tn=i=>esc(S.names[i]);
 const tc=i=>`<span style="color:var(--c${i});filter:brightness(1.5)">${tn(i)}</span>`;
 function applyColors(){document.documentElement.style.setProperty('--c0',PAL[S.cols[0]]);document.documentElement.style.setProperty('--c1',PAL[S.cols[1]])}
@@ -518,7 +512,7 @@ function buildSetup(){
   ['short','long'].forEach(m=>{const st=modeStats(m);const b=el('button','mode'+(S.mode===m?' on':''),`<b>${m==='short'?'⚡':'🏆'} ${MODES[m].name}</b><span>${MODES[m].time} reine Spielzeit · ${st.n} Spiele · Sieg ab ${st.win} von ${st.total} Punkten</span>`);b.onclick=()=>{S.mode=m;setMode(m);save();buildSetup()};mb.append(b)});
   // Buzzer und Spielauswahl
   const sr=$('setrow');sr.innerHTML='';
-  const bx=el('div','sbox');bx.innerHTML=`<h4>🔔 Buzzer</h4><div>${extBuzz()?(PREF.single?`Ein eigener Buzzer (Taste ${esc(PREF.keyNames[0])})`:`Zwei eigene Buzzer (${esc(PREF.keyNames[0])} und ${esc(PREF.keyNames[1])})`):'Buzzer ohne Kabel – du tippst an, welches Team zuerst war'}</div>`;
+  const bx=el('div','sbox');bx.innerHTML=`<h4>🔔 Buzzer</h4><div>${boardBuzz()?'An der Tafel buzzern – die Kinder tippen selbst':'Eigene Buzzer – du tippst an, welches Team zuerst war'}</div>`;
   bx.append(btn('⚙ Buzzer einstellen','small',openBuzzSettings));
   const lx=el('div','sbox');lx.innerHTML=`<h4>🎲 Spiele dieser Show (${GAMES.length})</h4>`;
   const ch=el('div','chips');GAMES.forEach(g=>ch.append(el('span','chip'+(g.id===GAMES.length?' fin':''),`${g.icon} ${esc(g.title)}`)));lx.append(ch);
@@ -542,32 +536,15 @@ function openExclude(){
 function openBuzzSettings(){
   const m=$('mbox');m.className='mbox wide';
   function draw(){
-    m.innerHTML='<div>🔔 Buzzer einstellen</div>';
+    m.innerHTML='<div>🔔 Wie wird gebuzzert?</div>';
     const r1=el('div','mrow');
-    [['screen','Buzzer ohne Kabel (Lehrkraft tippt das Team an)'],['ext','Eigener Buzzer (USB / Bluetooth)']].forEach(([v,t])=>{const l=el('label','',`<input type="radio" name="bm" ${PREF.buzz===v?'checked':''}> ${t}`);l.querySelector('input').onchange=()=>{PREF.buzz=v;savePref();draw()};r1.append(l)});
+    [['hand','Eigene Buzzer – die Lehrkraft tippt das Team an'],['board','An der Tafel buzzern – die Kinder tippen selbst']].forEach(([v,t])=>{const l=el('label','',`<input type="radio" name="bm" ${(v==='board')===boardBuzz()?'checked':''}> ${t}`);l.querySelector('input').onchange=()=>{PREF.buzz=v;savePref();draw()};r1.append(l)});
     m.append(r1);
-    if(PREF.buzz==='ext'){
-      const r2=el('div','mrow');
-      [[false,'Zwei Buzzer (einer pro Team)'],[true,'Ein Buzzer (Lehrkraft wählt das Team)']].forEach(([v,t])=>{const l=el('label','',`<input type="radio" name="bn" ${PREF.single===v?'checked':''}> ${t}`);l.querySelector('input').onchange=()=>{PREF.single=v;savePref();draw()};r2.append(l)});
-      m.append(r2);
-      const learn=(i)=>{const b=m.querySelector('#kb'+i);b.textContent='… jetzt Buzzer drücken …';LEARN=e=>{
-          if(e.key==='Escape'){LEARN=null;draw();return}
-          if(!PREF.single&&i===1&&e.code===PREF.keys[0]){b.textContent='Gleiche Taste wie Buzzer 1! Bitte anderen Buzzer drücken …';return}
-          PREF.keys[i]=e.code;PREF.keyNames[i]=keyLabel(e);savePref();LEARN=null;draw()}};
-      const n=PREF.single?1:2;
-      for(let i=0;i<n;i++){
-        const row=el('div','mrow',`<span>${PREF.single?'Buzzer':'Buzzer für '+tn(i)}:</span><span class="keybox" id="kb${i}">${PREF.keys[i]?esc(PREF.keyNames[i]):'– noch nicht angelernt –'}</span>`);
-        row.append(btn('Anlernen','small',()=>learn(i)));m.append(row);
-      }
-      m.append(el('div','hint',`Der Buzzer wird wie eine Taste behandelt (die meisten USB-Buzzer sind Tastaturen). Auf „Anlernen“ klicken, dann den Buzzer drücken. Die Bildschirm-Buzzer werden dann klein und dienen nur noch als Anzeige. Zum Testen den Buzzer jetzt drücken: <b id="kt" style="color:var(--gold)"></b>`));
-    }
-    const r=el('div','row');r.append(btn('Fertig','gold small',()=>{LEARN=null;TESTKEY=null;$('modal').classList.remove('on');buildSetup()}));m.append(r);
-    TESTKEY=e=>{const t=m.querySelector('#kt');if(!t||PREF.buzz!=='ext')return;if(e.code===PREF.keys[0])t.textContent=PREF.single?'✔ Buzzer erkannt':'✔ '+S.names[0];else if(!PREF.single&&e.code===PREF.keys[1])t.textContent='✔ '+S.names[1]};
+    m.append(el('div','hint',boardBuzz()?'Links und rechts stehen große Felder. Wer zuerst sein Feld antippt, hat gebuzzert (oder Taste A / L).':'Die Kinder drücken ihren Buzzer. Du tippst am Bildschirm das Feld des Teams an, das zuerst war.'));
+    const r=el('div','row');r.append(btn('Fertig','gold small',()=>{$('modal').classList.remove('on');buildSetup()}));m.append(r);
   }
   draw();$('modal').classList.add('on');
 }
-let TESTKEY=null;
-addEventListener('keydown',e=>{if(TESTKEY&&$('modal').classList.contains('on'))TESTKEY(e)});
 $('btnGo').onclick=()=>{
   S.names=[$('in0').value.trim()||'Team 1',$('in1').value.trim()||'Team 2'];
   if(S.names[0]===S.names[1])S.names[1]+=' 2';
@@ -616,13 +593,8 @@ $('btnFinish').onclick=()=>ask('Show jetzt beenden und den Sieger ermitteln?',()
 
 /* ============ Spielrahmen ============ */
 let CUR=null;
-let LEARN=null;   // Anlern-Modus: bekommt die nächste gedrückte Taste
 addEventListener('keydown',e=>{
-  if(LEARN){e.preventDefault();LEARN(e);return}
-  const learned=e.code&&PREF.keys.includes(e.code);
-  if(learned&&PREF.buzz==='ext'&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))e.preventDefault();   // der Buzzer soll keine Knöpfe „drücken“
   if(CUR&&CUR.key&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))CUR.key(e)});
-addEventListener('keyup',e=>{if(LEARN||(e.code&&PREF.keys.includes(e.code)&&PREF.buzz==='ext'))e.preventDefault()});
 function openGame(id){
   const gm=GAMES.find(g=>g.id===id);leaveGame();
   show('scrGame');
@@ -707,24 +679,15 @@ function Timer(ctx,secs,onEnd){
   draw();return api;
 }
 /* Buzzer links und rechts: die Kinder tippen selbst auf die Tafel (oder Taste A / L) */
-function pickTeam(cb,cancel){
-  const m=$('mbox');m.className='mbox';m.innerHTML='<div>🔔 Wer war zuerst?</div>';const r=el('div','row');
-  [0,1].forEach(t=>{const x=btn(S.names[t],'big',()=>{$('modal').classList.remove('on');cb(t)});x.style.background='var(--c'+t+')';r.append(x)});
-  m.append(r,btn('↺ Zählt nicht','ghost small',()=>{$('modal').classList.remove('on');cancel&&cancel()}));$('modal').classList.add('on');
-}
 function Buzzers(ctx,onBuzz,opt){
   opt=opt||{};let open=false,locked=[false,false];
-  const ext=extBuzz()&&!(PREF.single&&opt.multi);   // bei Tipp-Spielen braucht jedes Team seinen eigenen Buzzer
-  const single=ext&&PREF.single;
   const b=[0,1].map(t=>{const x=el('button','buzz off'+(opt.gas?' gas':''));x.style.setProperty('--tc','var(--c'+t+')');
-    x.innerHTML=`<span class="bi">${opt.icon||'🔔'}</span><span class="bn">${tn(t)}</span><span class="bk">${opt.multi||ext?'Taste '+(t?'L':'A'):'war zuerst'}</span>`;
+    x.innerHTML=`<span class="bi">${opt.icon||'🔔'}</span><span class="bn">${tn(t)}</span><span class="bk">${opt.multi?'Taste '+(t?'L':'A'):boardBuzz()?'Hier drücken · Taste '+(t?'L':'A'):'war zuerst'}</span>`;
     x.addEventListener('pointerdown',e=>{e.preventDefault();press(t)});return x});
   function press(t){if(!open||locked[t])return;if(!opt.multi){open=false}sfx.buzzer(t);if(opt.multi){onBuzz(t);return}
     refresh();b[t].classList.add('hit');b.forEach((x,k)=>{if(k!==t)x.classList.add('off')});onBuzz(t)}
-  function pressSingle(){if(!open)return;open=false;sfx.buzzer(0);pickTeam(t=>{open=true;if(locked[t])return;press(t)},()=>{open=true})}
   function refresh(){b.forEach((x,t)=>{x.classList.remove('hit');x.classList.toggle('off',!open||locked[t])})}
   ctx.key=e=>{if(e.repeat&&!opt.multi)return;
-    if(ext){const c=e.code;if(single){if(c===PREF.keys[0]){pressSingle();return}}else{if(c===PREF.keys[0]){press(0);return}if(c===PREF.keys[1]){press(1);return}}}
     const k=(e.key||'').toLowerCase();if(k==='a')press(0);else if(k==='l')press(1)};
   return {els:b,open(){open=true;refresh()},close(){open=false;refresh()},lockOut(t){locked[t]=true},reset(){locked=[false,false];open=false;refresh()},allLocked(){return locked[0]&&locked[1]},press};
 }
@@ -1603,7 +1566,7 @@ function buildInfo(){
     ['2 Buzzer, Tafel oder Beamer mit Ton','alle Quizspiele']
   ].map(m=>`<tr><td>${m[0]}</td><td class="meta">${m[1]}</td></tr>`).join('')+'</table></div>';
   h+=`<div class="g"><h3>Ablauf</h3><p>Das n-te Spiel bringt n Punkte. Wer mehr als die Hälfte aller Punkte hat – oder nicht mehr einzuholen ist – gewinnt. Pro Spiel zeigt die Seite zuerst nur den Titel, die Teams bestimmen ihre Spieler, dann werden die Regeln erklärt. Die Spiele werden bei jeder neuen Show <b>zufällig ausgewählt</b>: Anzahl und Mischung der Spielarten sind festgelegt (kurzes Spiel: 9 Spiele, ca. 45 Minuten; langes Spiel: 14 Spiele, höchstens 75 Minuten).</p>
-    <p>🔔 <b>Buzzer:</b> ${extBuzz()?(PREF.single?'Ein eigener Buzzer ist eingerichtet. Wer zuerst gedrückt hat, wird von der Lehrkraft ausgewählt.':'Zwei eigene Buzzer sind eingerichtet – ein Buzzer pro Team.'):'Die Kinder drücken ihren Buzzer. Die Lehrkraft tippt dann am Bildschirm das Team an, das zuerst war (oder Taste A / L).'}</p></div>`;
+    <p>🔔 <b>Buzzer:</b> ${boardBuzz()?'Die Kinder tippen an der Tafel selbst auf ihr Feld (oder Taste A / L).':'Die Kinder drücken ihren Buzzer. Die Lehrkraft tippt dann am Bildschirm das Team an, das zuerst war (oder Taste A / L).'}</p></div>`;
   ['short','long'].forEach(m=>{const l=S.lineups&&S.lineups[m];if(!l)return;const st=modeStats(m);const min=l.reduce((a,t)=>a+minOf(t,m),0);
     h+=`<div class="g"><h3>${m==='short'?'⚡':'🏆'} ${MODES[m].name} – aktuelle Auswahl <span class="meta">(geschätzt ${min} Min · ${st.n} Spiele · ${st.total} Punkte · Sieg ab ${st.win})</span></h3><table>${l.map((t,i)=>{const g=ALL.find(x=>x.title===t);return `<tr><td>${i+1}. ${g.icon} ${esc(g.title)}</td><td class="meta">${CATS[META[t][0]]}</td><td class="meta">ca. ${minOf(t,m)} Min</td></tr>`}).join('')}</table></div>`});
   h+='<h2 style="margin-top:1.4rem">Alle Spiele im Pool</h2>';
@@ -1643,7 +1606,7 @@ $('btnInfo1').onclick=()=>openInfo();$('btnInfo2').onclick=()=>openInfo();$('inf
 applyColors();
 /* Druckansicht für die PDF (Aufruf: schlag-den-gegner.html#pdf) */
 function buildPdf(){
-  S.lineups={};PREF.excl=[];PREF.buzz='screen';buildInfo();
+  S.lineups={};PREF.excl=[];PREF.buzz='hand';buildInfo();
   const doc=el('div');doc.id='info';doc.className='print';const inner=el('div','in');inner.innerHTML=$('infoBody').innerHTML;doc.append(inner);
   inner.querySelectorAll('#infoMat,a[download]').forEach(x=>x.remove());
   inner.querySelector('h2').textContent='Schlag den Gegner – Anleitung und Material';
