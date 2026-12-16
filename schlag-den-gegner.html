@@ -512,7 +512,7 @@ function buildSetup(){
   ['short','long'].forEach(m=>{const st=modeStats(m);const b=el('button','mode'+(S.mode===m?' on':''),`<b>${m==='short'?'⚡':'🏆'} ${MODES[m].name}</b><span>${MODES[m].time} reine Spielzeit · ${st.n} Spiele · Sieg ab ${st.win} von ${st.total} Punkten</span>`);b.onclick=()=>{S.mode=m;setMode(m);save();buildSetup()};mb.append(b)});
   // Buzzer und Spielauswahl
   const sr=$('setrow');sr.innerHTML='';
-  const bx=el('div','sbox');bx.innerHTML=`<h4>🔔 Buzzer</h4><div>${boardBuzz()?'An der Tafel buzzern – die Kinder tippen selbst':'Eigene Buzzer – du tippst an, welches Team zuerst war'}</div>`;
+  const bx=el('div','sbox');bx.innerHTML=`<h4>🔔 Buzzer</h4><div>${boardBuzz()?'An der Tafel buzzern – die Kinder tippen selbst':'Ein eigener Buzzer – du tippst an, welches Team zuerst war'}</div>`;
   bx.append(btn('⚙ Buzzer einstellen','small',openBuzzSettings));
   const lx=el('div','sbox');lx.innerHTML=`<h4>🎲 Spiele dieser Show (${GAMES.length})</h4>`;
   const ch=el('div','chips');GAMES.forEach(g=>ch.append(el('span','chip'+(g.id===GAMES.length?' fin':''),`${g.icon} ${esc(g.title)}`)));lx.append(ch);
@@ -538,9 +538,9 @@ function openBuzzSettings(){
   function draw(){
     m.innerHTML='<div>🔔 Wie wird gebuzzert?</div>';
     const r1=el('div','mrow');
-    [['hand','Eigene Buzzer – die Lehrkraft tippt das Team an'],['board','An der Tafel buzzern – die Kinder tippen selbst']].forEach(([v,t])=>{const l=el('label','',`<input type="radio" name="bm" ${(v==='board')===boardBuzz()?'checked':''}> ${t}`);l.querySelector('input').onchange=()=>{PREF.buzz=v;savePref();draw()};r1.append(l)});
+    [['hand','Ein eigener Buzzer – die Lehrkraft tippt das Team an'],['board','An der Tafel buzzern – die Kinder tippen selbst']].forEach(([v,t])=>{const l=el('label','',`<input type="radio" name="bm" ${(v==='board')===boardBuzz()?'checked':''}> ${t}`);l.querySelector('input').onchange=()=>{PREF.buzz=v;savePref();draw()};r1.append(l)});
     m.append(r1);
-    m.append(el('div','hint',boardBuzz()?'Links und rechts stehen große Felder. Wer zuerst sein Feld antippt, hat gebuzzert (oder Taste A / L).':'Die Kinder drücken ihren Buzzer. Du tippst am Bildschirm das Feld des Teams an, das zuerst war.'));
+    m.append(el('div','hint',boardBuzz()?'Links und rechts stehen große Felder. Wer zuerst sein Feld antippt, hat gebuzzert (oder Taste A / L).':'Es gibt einen Buzzer für beide Teams. Wer ihn zuerst drückt, ist dran: Du tippst am Bildschirm das Feld dieses Teams an.'));
     const r=el('div','row');r.append(btn('Fertig','gold small',()=>{$('modal').classList.remove('on');buildSetup()}));m.append(r);
   }
   draw();$('modal').classList.add('on');
@@ -1058,7 +1058,7 @@ GAMES.push({id:10,title:'Basketball',icon:'🏀',players:'3 Spieler',rules:'Digi
   newHoop();setTurn();draw();
 }});
 
-GAMES.push({id:11,title:'Stirnraten',icon:'🤔',players:'4 Spieler',rules:'Eine Person setzt sich <b>mit dem Rücken zum Bildschirm</b>. Die anderen aus dem Team erklären den Begriff – ohne das Wort selbst zu sagen! In 60 Sekunden so viele wie möglich. Dann ist das andere Team dran.',run:ctx=>{
+GAMES.push({id:11,title:'Stirnraten',icon:'🤔',players:'4 Spieler',rules:'Eine Person setzt sich <b>mit dem Rücken zur Tafel</b>. Die anderen aus dem Team erklären den Begriff – ohne das Wort selbst zu sagen! In 60 Sekunden so viele wie möglich. Dann ist das andere Team dran.',run:ctx=>{
   const words=STIRN;let wi=0,turn=0,sc=[0,0];
   const st=ctx.stage;st.innerHTML='';
   const mid=el('div','mid'),tally=ctx.tally(),top=el('div','rtop'),area=el('div','rarea'),ctl=el('div','rctl');
@@ -1280,6 +1280,7 @@ function timeGame(ctx,cfg){
 
 /* ---- Geschicklichkeit ---- */
 GAMES.push({title:'Tischtennis-Wurf',icon:'🏓',players:'2 Spieler',mat:['2 Tischtennisbälle','2 Becher'],rules:'Den Tischtennisball so auf den Boden prellen, dass er <b>im Becher landet</b>! Jedes Team hat <b>5 Versuche</b>. Tippt bei jedem Wurf auf ✔ oder ✘. Wer die meisten Treffer hat, gewinnt.',run:ctx=>triesGame(ctx,{n:5,yes:'✔ Im Becher'})});
+GAMES.push({title:'Becherwerfen',icon:'🥫',players:'2 Spieler',mat:['12 Becher (2 Türme zu je 6)','Papier (für die selbst gebauten Papierbälle)'],rules:'Jedes Team baut aus 6 Bechern einen <b>Turm</b> (3 – 2 – 1) und formt sich aus Papier einen eigenen <b>Papierball</b>. Dann wird aus etwa 2 Metern geworfen. Tippt bei jedem Wurf auf ＋1 und drückt „Turm gefallen“, wenn alle Becher unten sind. <b>Wer die wenigsten Würfe braucht, gewinnt.</b>',run:ctx=>countGame(ctx,{lower:true,unit:'Würfe',finLabel:'✔ Turm gefallen'})});
 GAMES.push({title:'Ball wedeln',icon:'🏓',players:'2 Spieler',mat:['2 Tischtennisbälle','2 Hefte zum Wedeln','Klebeband für Start- und Ziellinie (ca. 2 m)'],rules:'Der Ball wird <b>nur mit Luft</b> bewegt: Mit dem Heft wedeln – den Ball nicht berühren und nicht anpusten! Wer bringt ihn <b>zuerst über die Ziellinie</b>? Beide Teams haben ihre eigene Stoppuhr.',run:ctx=>timeGame(ctx,{done:'⏹ Im Ziel!'})});
 
 /* ---- Wissen ---- */
@@ -1507,7 +1508,7 @@ const META={
   'Schätzen':['wissen',6,8],'Flaggen-Duell':['wissen',4,4],'Hin und her':['wissen',6,6],'Kettenmathe':['wissen',6,6],'Salat':['wissen',5,5],'Wortkette':['wissen',5,5],
   'Blamieren oder Kassieren':['wissen',5,6],'Stimmt’s?':['wissen',4,4],'Zuordnen':['wissen',5,5],'Wer weiß mehr?':['wissen',5,5],'Wer lügt?':['wissen',5,5],'Wo liegt was?':['wissen',5,5],'Graphen erkennen':['wissen',5,5],'Musik rückwärts':['wissen',5,6],
   'Fehlersuche':['gedaechtnis',6,7],'Merkduell':['gedaechtnis',5,5],'Bilder merken':['gedaechtnis',5,5],'Sätze merken':['gedaechtnis',5,5],
-  'Bottle Flip':['geschick',4,4],'Becherturm':['geschick',4,4],'Kugel-Tausch':['geschick',4,4],'Tischtennis-Wurf':['geschick',4,4],'Ball wedeln':['geschick',4,4],
+  'Bottle Flip':['geschick',4,4],'Becherturm':['geschick',4,4],'Kugel-Tausch':['geschick',4,4],'Becherwerfen':['geschick',4,4],'Tischtennis-Wurf':['geschick',4,4],'Ball wedeln':['geschick',4,4],
   'Turbo-Rennen':['spass',3,3],'Basketball':['spass',5,5],'Montagsmaler':['spass',6,7],'Stirnraten':['spass',4,4],'Käsekästchen':['spass',6,6],'Halli Galli':['spass',4,4],'Das Rad':['spass',4,4]
 };
 const CATS={wissen:'🧠 Wissen',gedaechtnis:'🧩 Gedächtnis',geschick:'🎯 Geschick',spass:'🎲 Spaß'};
@@ -1555,7 +1556,7 @@ function buildInfo(){
   const mt=matTable(GAMES);
   h+=`<div class="g" id="infoMat"><h3>🧰 Material für diese Show (${esc(MODES[S.mode].name)}, ${GAMES.length} Spiele)</h3>`+(mt.length?'<table>'+mt.map(m=>`<tr><td>${esc(m[0])}</td><td class="meta">${esc(m[1].join(', '))}</td></tr>`).join('')+'</table>':'<p>Für diese Spielauswahl wird kein Material gebraucht.</p>')+'<p class="meta">Alles andere läuft digital. Sieh dir die Liste vor der Stunde an: Fehlt dir etwas, im Einrichtungsbildschirm „Spiele ausschließen“ und neu mischen.</p></div>';
   h+='<div class="g"><h3>📦 Allgemeine Materialliste (reicht für alle Spiele)</h3><table>'+[
-    ['30 Becher (Papp- oder Plastikbecher)','Becherturm, Kugel-Tausch, Tischtennis-Wurf'],
+    ['30 Becher (Papp- oder Plastikbecher)','Becherturm, Becherwerfen, Kugel-Tausch, Tischtennis-Wurf'],
     ['12 rote und 12 blaue kleine Kugeln (Murmeln, Knete, Papier)','Kugel-Tausch'],
     ['2 Tischtennisbälle','Tischtennis-Wurf, Ball wedeln'],
     ['2 Hefte, Klebeband','Ball wedeln'],
@@ -1563,10 +1564,11 @@ function buildInfo(){
     ['Maßband und Seil (ca. 3 m)','Schätzen'],
     ['Kreide oder Boardmarker','Schätzen, Montagsmaler'],
     ['Papier und Stifte (optional)','Kettenmathe, Salat'],
-    ['2 Buzzer, Tafel oder Beamer mit Ton','alle Quizspiele']
+    ['Papier für 2 Papierbälle','Becherwerfen'],
+    ['1 Buzzer, Tafel oder Beamer mit Ton','alle Quizspiele']
   ].map(m=>`<tr><td>${m[0]}</td><td class="meta">${m[1]}</td></tr>`).join('')+'</table></div>';
   h+=`<div class="g"><h3>Ablauf</h3><p>Das n-te Spiel bringt n Punkte. Wer mehr als die Hälfte aller Punkte hat – oder nicht mehr einzuholen ist – gewinnt. Pro Spiel zeigt die Seite zuerst nur den Titel, die Teams bestimmen ihre Spieler, dann werden die Regeln erklärt. Die Spiele werden bei jeder neuen Show <b>zufällig ausgewählt</b>: Anzahl und Mischung der Spielarten sind festgelegt (kurzes Spiel: 9 Spiele, ca. 45 Minuten; langes Spiel: 14 Spiele, höchstens 75 Minuten).</p>
-    <p>🔔 <b>Buzzer:</b> ${boardBuzz()?'Die Kinder tippen an der Tafel selbst auf ihr Feld (oder Taste A / L).':'Die Kinder drücken ihren Buzzer. Die Lehrkraft tippt dann am Bildschirm das Team an, das zuerst war (oder Taste A / L).'}</p></div>`;
+    <p>🔔 <b>Buzzer:</b> ${boardBuzz()?'Die Kinder tippen an der Tafel selbst auf ihr Feld (oder Taste A / L).':'Es gibt einen Buzzer für beide Teams. Die Lehrkraft tippt am Bildschirm das Team an, das ihn zuerst gedrückt hat (oder Taste A / L).'}</p></div>`;
   ['short','long'].forEach(m=>{const l=S.lineups&&S.lineups[m];if(!l)return;const st=modeStats(m);const min=l.reduce((a,t)=>a+minOf(t,m),0);
     h+=`<div class="g"><h3>${m==='short'?'⚡':'🏆'} ${MODES[m].name} – aktuelle Auswahl <span class="meta">(geschätzt ${min} Min · ${st.n} Spiele · ${st.total} Punkte · Sieg ab ${st.win})</span></h3><table>${l.map((t,i)=>{const g=ALL.find(x=>x.title===t);return `<tr><td>${i+1}. ${g.icon} ${esc(g.title)}</td><td class="meta">${CATS[META[t][0]]}</td><td class="meta">ca. ${minOf(t,m)} Min</td></tr>`}).join('')}</table></div>`});
   h+='<h2 style="margin-top:1.4rem">Alle Spiele im Pool</h2>';
@@ -1610,7 +1612,7 @@ function buildPdf(){
   const doc=el('div');doc.id='info';doc.className='print';const inner=el('div','in');inner.innerHTML=$('infoBody').innerHTML;doc.append(inner);
   inner.querySelectorAll('#infoMat,a[download]').forEach(x=>x.remove());
   inner.querySelector('h2').textContent='Schlag den Gegner – Anleitung und Material';
-  [['Montagsmaler – Begriffskarten',MALEN],['Stirnraten – Begriffskarten',STIRN]].forEach(([t,list])=>{
+  [['Montagsmaler – Begriffskarten',MALEN]].forEach(([t,list])=>{
     inner.insertAdjacentHTML('beforeend',`<div class="sheet"><h2>✂ ${t}</h2><p class="meta">Zum Ausschneiden. Die Kinder, die raten, dürfen die Karten nicht sehen.</p><div class="cards">${list.map(w=>`<div>${esc(w)}</div>`).join('')}</div></div>`)});
   document.body.replaceChildren(doc);
   const st=el('style');st.textContent=`html{font-size:11px!important}html,body{height:auto!important;overflow:visible!important;background:#fff!important}body::before,body::after{display:none!important}
