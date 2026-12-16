@@ -1317,7 +1317,6 @@ function timeGame(ctx,cfg){
 
 /* ---- Geschicklichkeit ---- */
 GAMES.push({title:'Tischtennis-Wurf',icon:'🏓',players:'2 Spieler',mat:['2 Tischtennisbälle','2 Becher'],rules:'Den Tischtennisball so auf den Boden prellen, dass er <b>im Becher landet</b>! Jedes Team hat <b>5 Versuche</b>. Tippt bei jedem Wurf auf ✔ oder ✘. Wer die meisten Treffer hat, gewinnt.',run:ctx=>triesGame(ctx,{n:5,yes:'✔ Im Becher'})});
-GAMES.push({title:'Ball saugen',icon:'🥤',players:'2 Spieler',mat:['2 Strohhalme','2 Schalen','je Team ca. 20 leichte Kugeln (Papierschnipsel, Wattebäusche oder Styroporkugeln)'],rules:'Mit dem <b>Strohhalm ansaugen</b> und in die zweite Schale bringen – nur durch Saugen, nicht mit den Fingern! Jedes Team hat <b>1 Minute</b>. Tippt bei jeder gelungenen Kugel auf ＋1. Wer die meisten schafft, gewinnt.',run:ctx=>countGame(ctx,{secs:60,unit:'Kugeln'})});
 GAMES.push({title:'Ball wedeln',icon:'🏓',players:'2 Spieler',mat:['2 Tischtennisbälle','2 Hefte zum Wedeln','Klebeband für Start- und Ziellinie (ca. 2 m)'],rules:'Der Ball wird <b>nur mit Luft</b> bewegt: Mit dem Heft wedeln – den Ball nicht berühren und nicht anpusten! Wer bringt ihn <b>zuerst über die Ziellinie</b>? Beide Teams haben ihre eigene Stoppuhr.',run:ctx=>timeGame(ctx,{done:'⏹ Im Ziel!'})});
 
 /* ---- Wissen ---- */
@@ -1545,7 +1544,7 @@ const META={
   'Schätzen':['wissen',6,8],'Flaggen-Duell':['wissen',4,4],'Hin und her':['wissen',6,6],'Kettenmathe':['wissen',6,6],'Salat':['wissen',5,5],'Wortkette':['wissen',5,5],
   'Blamieren oder Kassieren':['wissen',5,6],'Stimmt’s?':['wissen',4,4],'Zuordnen':['wissen',5,5],'Wer weiß mehr?':['wissen',5,5],'Wer lügt?':['wissen',5,5],'Wo liegt was?':['wissen',5,5],'Graphen erkennen':['wissen',5,5],'Musik rückwärts':['wissen',5,6],
   'Fehlersuche':['gedaechtnis',6,7],'Merkduell':['gedaechtnis',5,5],'Bilder merken':['gedaechtnis',5,5],'Sätze merken':['gedaechtnis',5,5],
-  'Bottle Flip':['geschick',4,4],'Becherturm':['geschick',4,4],'Kugel-Tausch':['geschick',4,4],'Tischtennis-Wurf':['geschick',4,4],'Ball saugen':['geschick',4,4],'Ball wedeln':['geschick',4,4],
+  'Bottle Flip':['geschick',4,4],'Becherturm':['geschick',4,4],'Kugel-Tausch':['geschick',4,4],'Tischtennis-Wurf':['geschick',4,4],'Ball wedeln':['geschick',4,4],
   'Turbo-Rennen':['spass',3,3],'Basketball':['spass',5,5],'Montagsmaler':['spass',6,7],'Stirnraten':['spass',4,4],'Käsekästchen':['spass',6,6],'Halli Galli':['spass',4,4],'Das Rad':['spass',4,4]
 };
 const CATS={wissen:'🧠 Wissen',gedaechtnis:'🧩 Gedächtnis',geschick:'🎯 Geschick',spass:'🎲 Spaß'};
@@ -1595,8 +1594,6 @@ function buildInfo(){
   h+='<div class="g"><h3>📦 Allgemeine Materialliste (reicht für alle Spiele)</h3><table>'+[
     ['30 Becher (Papp- oder Plastikbecher)','Becherturm, Kugel-Tausch, Tischtennis-Wurf'],
     ['12 rote und 12 blaue kleine Kugeln (Murmeln, Knete, Papier)','Kugel-Tausch'],
-    ['ca. 40 leichte Kügelchen (Papierschnipsel, Watte, Styropor)','Ball saugen'],
-    ['Strohhalme (für jede Person ein neuer) und 2 Schalen','Ball saugen'],
     ['2 Tischtennisbälle','Tischtennis-Wurf, Ball wedeln'],
     ['2 Hefte, Klebeband','Ball wedeln'],
     ['2 Plastikflaschen (0,5 l), halb mit Wasser','Bottle Flip'],
