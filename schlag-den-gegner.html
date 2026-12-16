@@ -782,7 +782,7 @@ function rounds(ctx,cfg){
     }
     if(cfg.auto){
       const aw=cfg.auto(i,area);
-      ctl.append(btn(aw>=0?`✔ Punkt für ${tn(aw)}`:'Kein Punkt – weiter','gold big',()=>next(aw)));return;
+      ctl.append(btn(aw===2?'✔ Punkt für beide Teams':aw>=0?`✔ Punkt für ${tn(aw)}`:'Kein Punkt – weiter','gold big',()=>next(aw)));return;
     }
     const only=cfg.only?cfg.only(i):-1;
     if(only>=0){ctl.append(btn('✔ Erraten','t'+only+' big',()=>next(only)),btn('✘ Nicht erraten','big',()=>next(-1)));return}
@@ -1316,25 +1316,19 @@ function timeGame(ctx,cfg){
 }
 
 /* ---- Geschicklichkeit ---- */
-GAMES.push({title:'Anspitzen',icon:'✏️',players:'2 Spieler',mat:['2 Bleistifte (ungespitzt) mit Filzstift-Strich ca. 2 cm hinter der Spitze','2 Spitzer'],rules:'Jedes Team bekommt einen Bleistift mit einem <b>Strich</b> ein Stück hinter der Spitze. <b>Spitzt den Bleistift herunter, bis die Spitze den Strich erreicht!</b> Beide Teams haben ihre eigene Stoppuhr. Wer zuerst fertig ist, gewinnt.',run:ctx=>timeGame(ctx,{})});
-GAMES.push({title:'Dosenwerfen',icon:'🥫',players:'2 Spieler',mat:['12 Becher (2 Pyramiden zu je 6)','ca. 20 Papierkugeln (zerknülltes Papier)'],rules:'Jedes Team baut eine <b>Becherpyramide</b> (3 – 2 – 1) und wirft aus etwa 2 Metern mit <b>Papierkugeln</b>. Tippt bei jedem Wurf auf ＋1 und drückt „Pyramide gefallen“, wenn alle Becher unten sind. <b>Wer die wenigsten Würfe braucht, gewinnt.</b>',run:ctx=>countGame(ctx,{lower:true,unit:'Würfe',finLabel:'✔ Pyramide gefallen'})});
-GAMES.push({title:'Ring-Ball',icon:'🎯',players:'2 Spieler',mat:['Reifen oder Papierkorb als Ziel','ca. 20 Papierkugeln'],rules:'Papierkugeln in einen <b>Reifen oder Papierkorb</b> werfen! Jedes Team hat <b>10 Würfe</b>. Tippt bei jedem Wurf auf ✔ oder ✘. Wer die meisten Treffer hat, gewinnt.',run:ctx=>triesGame(ctx,{n:10})});
-GAMES.push({title:'Flummis',icon:'🏐',players:'2 Spieler',mat:['2 Flummis (oder kleine Hüpfbälle)','2 Becher'],rules:'Den Flummi so auf den Boden prellen, dass er <b>im Becher landet</b>! Jedes Team hat <b>5 Versuche</b>. Tippt bei jedem Wurf auf ✔ oder ✘. Wer die meisten Treffer hat, gewinnt.',run:ctx=>triesGame(ctx,{n:5,yes:'✔ Im Becher'})});
-GAMES.push({title:'Klötze stapeln',icon:'🧱',players:'2 Spieler',mat:['3 gleiche Klötze pro Team (z. B. Radiergummis, Würfel, kleine Schachteln)','2 Lineale pro Team'],rules:'Stapelt <b>drei Klötze zu einem Turm</b> – aber nur mit <b>zwei Linealen</b>, die ihr wie eine Zange benutzt. Die Finger bleiben weg! Beide Teams haben ihre eigene Stoppuhr. Wer zuerst fertig ist, gewinnt.',run:ctx=>timeGame(ctx,{})});
-GAMES.push({title:'Engelchen',icon:'👼',players:'2 Spieler',mat:['2 Becher','Papierfiguren (Zettel zu Spiralen oder Hubschraubern gefaltet)'],rules:'Die Lehrkraft lässt eine <b>Papierfigur</b> aus Kopfhöhe fallen, ein Teammitglied muss sie <b>mit dem Becher fangen</b>. Jedes Team hat <b>5 Versuche</b>. Tippt bei jedem Versuch auf ✔ oder ✘. Wer die meisten fängt, gewinnt.',run:ctx=>triesGame(ctx,{n:5,yes:'✔ Gefangen'})});
-GAMES.push({title:'Bilboquet',icon:'🪀',players:'2 Spieler',mat:['2 Becher mit je einem Ball an einer Schnur (selbstgebaut: Schnur ca. 30 cm an Becher und Knet- oder Papierball)'],rules:'Den <b>Ball an der Schnur</b> hochschwingen und im Becher fangen! Jedes Team hat <b>30 Sekunden</b>. Tippt bei jedem Fang auf ＋1. Wer die meisten Fänge hat, gewinnt.',run:ctx=>countGame(ctx,{secs:30,unit:'Fänge'})});
+GAMES.push({title:'Tischtennis-Wurf',icon:'🏓',players:'2 Spieler',mat:['2 Tischtennisbälle','2 Becher'],rules:'Den Tischtennisball so auf den Boden prellen, dass er <b>im Becher landet</b>! Jedes Team hat <b>5 Versuche</b>. Tippt bei jedem Wurf auf ✔ oder ✘. Wer die meisten Treffer hat, gewinnt.',run:ctx=>triesGame(ctx,{n:5,yes:'✔ Im Becher'})});
 GAMES.push({title:'Ball saugen',icon:'🥤',players:'2 Spieler',mat:['2 Strohhalme','2 Schalen','je Team ca. 20 leichte Kugeln (Papierschnipsel, Wattebäusche oder Styroporkugeln)'],rules:'Mit dem <b>Strohhalm ansaugen</b> und in die zweite Schale bringen – nur durch Saugen, nicht mit den Fingern! Jedes Team hat <b>1 Minute</b>. Tippt bei jeder gelungenen Kugel auf ＋1. Wer die meisten schafft, gewinnt.',run:ctx=>countGame(ctx,{secs:60,unit:'Kugeln'})});
-GAMES.push({title:'Ball wedeln',icon:'🏓',players:'2 Spieler',mat:['2 Tischtennisbälle (oder Papierkugeln)','2 Hefte zum Wedeln','Klebeband für Start- und Ziellinie (ca. 2 m)'],rules:'Der Ball wird <b>nur mit Luft</b> bewegt: Mit dem Heft wedeln – den Ball nicht berühren und nicht anpusten! Wer bringt ihn <b>zuerst über die Ziellinie</b>? Beide Teams haben ihre eigene Stoppuhr.',run:ctx=>timeGame(ctx,{done:'⏹ Im Ziel!'})});
+GAMES.push({title:'Ball wedeln',icon:'🏓',players:'2 Spieler',mat:['2 Tischtennisbälle','2 Hefte zum Wedeln','Klebeband für Start- und Ziellinie (ca. 2 m)'],rules:'Der Ball wird <b>nur mit Luft</b> bewegt: Mit dem Heft wedeln – den Ball nicht berühren und nicht anpusten! Wer bringt ihn <b>zuerst über die Ziellinie</b>? Beide Teams haben ihre eigene Stoppuhr.',run:ctx=>timeGame(ctx,{done:'⏹ Im Ziel!'})});
 
 /* ---- Wissen ---- */
 /* Blamieren oder Kassieren: falsche Antwort = Punkt fürs andere Team */
-GAMES.push({title:'Blamieren oder Kassieren',icon:'💰',players:'3 Spieler',rules:'Wählt eine <b>Kategorie</b>. Wer zuerst <b>buzzert</b>, darf antworten: Richtig = <b>Punkt für euch</b>. Falsch = <b>Punkt fürs andere Team</b>. Also: blamieren oder kassieren!',run:ctx=>{
-  const CQ=[['🐾 Tiere',[['Wie viele Beine hat eine Spinne?','8'],['Welches Tier nennt man „König der Tiere“?','Löwe']]],
+const CQ=[['🐾 Tiere',[['Wie viele Beine hat eine Spinne?','8'],['Welches Tier nennt man „König der Tiere“?','Löwe']]],
     ['🌍 Geografie',[['Wie heißt die Hauptstadt von Spanien?','Madrid'],['Auf welchem Kontinent liegt Ägypten?','Afrika']]],
     ['⚽ Sport',[['Wie viele Spieler einer Mannschaft stehen beim Fußball auf dem Feld?','11'],['Wie viele Ringe hat das Zeichen der Olympischen Spiele?','5']]],
     ['🌱 Natur',[['Welches Gas atmen wir zum Leben ein?','Sauerstoff'],['Wie nennt man Tiere, die nur Pflanzen fressen?','Pflanzenfresser']]],
     ['🔢 Mathe',[['Wie viel ist 7 × 6?','42'],['Wie viele Ecken hat ein Würfel?','8']]],
     ['📖 Deutsch',[['Wie nennt man ein Wort für eine Tätigkeit, zum Beispiel „laufen“?','Verb'],['Was ist das Gegenteil von „leise“?','laut']]]];
+GAMES.push({title:'Blamieren oder Kassieren',icon:'💰',players:'3 Spieler',rules:'Wählt eine <b>Kategorie</b>. Wer zuerst <b>buzzert</b>, darf antworten: Richtig = <b>Punkt für euch</b>. Falsch = <b>Punkt fürs andere Team</b>. Also: blamieren oder kassieren!',run:ctx=>{
   const used=CQ.map(()=>0);let chosen=-1,cur=null,cat='';
   rounds(ctx,{n:6,secs:20,buzz:true,blame:true,buzzHint:'Antwort nennen – falsch gibt dem anderen Team den Punkt!',
     ready:(i,a)=>{chosen=-1;a.innerHTML='<div class="big" style="font-size:2.6rem">Kategorie wählen:</div>';const g=el('div','row');g.style.justifyContent='center';
@@ -1397,7 +1391,7 @@ GAMES.push({title:'Wer lügt?',icon:'🤥',players:'2 Spieler',rules:'Drei Aussa
 }});
 
 /* Wo liegt was? – Punkt im Koordinatensystem */
-GAMES.push({title:'Wo liegt was?',icon:'📍',players:'2 Spieler',rules:'Im Koordinatensystem wird ein <b>Punkt gesucht</b>, zum Beispiel P(3 | 2). Jedes Team zeigt, wo er liegt – die Lehrkraft setzt die Markierung dort. <b>Wer näher dran ist</b>, bekommt den Punkt. Erst nach rechts oder links (x), dann nach oben oder unten (y)!',run:ctx=>{
+GAMES.push({title:'Wo liegt was?',icon:'📍',players:'2 Spieler',rules:'Im Koordinatensystem wird ein <b>Punkt gesucht</b>, zum Beispiel P(3 | 2). Jedes Team zeigt, wo er liegt – die Lehrkraft setzt die Markierung dort. <b>Nur wer genau den richtigen Punkt zeigt</b>, bekommt den Punkt (auch beide Teams). Erst nach rechts oder links (x), dann nach oben oder unten (y)!',run:ctx=>{
   const T=[[3,2],[-4,3],[2,-5],[-3,-2],[5,4]];const N=6,C=36,V=2*N*C,M=26;
   let marks=[null,null],active=0,svg=null,win=-1;
   const X=x=>(x+N)*C,Y=y=>(N-y)*C;
@@ -1417,10 +1411,10 @@ GAMES.push({title:'Wo liegt was?',icon:'📍',players:'2 Spieler',rules:'Im Koor
       fitSquare(ctx,box,sq);sq.innerHTML=base();svg=sq.firstChild;
       function mark(){t0.style.boxShadow=active===0?'0 0 0 .3rem #fff':'none';t1.style.boxShadow=active===1?'0 0 0 .3rem #fff':'none'}mark();
       svg.addEventListener('pointerdown',e=>{const r=svg.getBoundingClientRect();const vx=(e.clientX-r.left)/r.width*(V+2*M)-M,vy=(e.clientY-r.top)/r.height*(V+2*M)-M;
-        const x=Math.max(-N,Math.min(N,vx/C-N)),y=Math.max(-N,Math.min(N,N-vy/C));marks[active]=[x,y];sfx.tick();drawMarks(null)})},
-    reveal:(i,a)=>{const tg=T[i];drawMarks(tg);const d=marks.map(m=>m?Math.hypot(m[0]-tg[0],m[1]-tg[1]):Infinity);
-      win=d[0]===Infinity&&d[1]===Infinity?-1:Math.abs(d[0]-d[1])<.05?-1:d[0]<d[1]?0:1;
-      const txt=t=>marks[t]?d[t].toFixed(1)+' Kästchen daneben':'kein Tipp';
+        const x=Math.round(Math.max(-N,Math.min(N,vx/C-N))),y=Math.round(Math.max(-N,Math.min(N,N-vy/C)));marks[active]=[x,y];sfx.tick();drawMarks(null)})},
+    reveal:(i,a)=>{const tg=T[i];drawMarks(tg);const ok=marks.map(m=>!!m&&m[0]===tg[0]&&m[1]===tg[1]);
+      win=ok[0]&&ok[1]?2:ok[0]?0:ok[1]?1:-1;
+      const txt=t=>marks[t]?(ok[t]?'✔ richtig':'✘ P('+marks[t][0]+' | '+marks[t][1]+')'):'kein Tipp';
       const info=el('div','bzmsg');info.innerHTML=`Richtig: P(${tg[0]} | ${tg[1]}) ⭐ · ${tc(0)}: ${txt(0)} · ${tc(1)}: ${txt(1)}`;a.firstChild.replaceWith(info);ctx.fits.forEach(f=>f())},
     auto:()=>win});
 }});
@@ -1551,7 +1545,7 @@ const META={
   'Schätzen':['wissen',6,8],'Flaggen-Duell':['wissen',4,4],'Hin und her':['wissen',6,6],'Kettenmathe':['wissen',6,6],'Salat':['wissen',5,5],'Wortkette':['wissen',5,5],
   'Blamieren oder Kassieren':['wissen',5,6],'Stimmt’s?':['wissen',4,4],'Zuordnen':['wissen',5,5],'Wer weiß mehr?':['wissen',5,5],'Wer lügt?':['wissen',5,5],'Wo liegt was?':['wissen',5,5],'Graphen erkennen':['wissen',5,5],'Musik rückwärts':['wissen',5,6],
   'Fehlersuche':['gedaechtnis',6,7],'Merkduell':['gedaechtnis',5,5],'Bilder merken':['gedaechtnis',5,5],'Sätze merken':['gedaechtnis',5,5],
-  'Bottle Flip':['geschick',4,4],'Becherturm':['geschick',4,4],'Kugel-Tausch':['geschick',4,4],'Anspitzen':['geschick',3,3],'Dosenwerfen':['geschick',4,4],'Ring-Ball':['geschick',4,4],'Flummis':['geschick',4,4],'Klötze stapeln':['geschick',4,4],'Engelchen':['geschick',4,4],'Bilboquet':['geschick',4,4],'Ball saugen':['geschick',4,4],'Ball wedeln':['geschick',4,4],
+  'Bottle Flip':['geschick',4,4],'Becherturm':['geschick',4,4],'Kugel-Tausch':['geschick',4,4],'Tischtennis-Wurf':['geschick',4,4],'Ball saugen':['geschick',4,4],'Ball wedeln':['geschick',4,4],
   'Turbo-Rennen':['spass',3,3],'Basketball':['spass',5,5],'Montagsmaler':['spass',6,7],'Stirnraten':['spass',4,4],'Käsekästchen':['spass',6,6],'Halli Galli':['spass',4,4],'Das Rad':['spass',4,4]
 };
 const CATS={wissen:'🧠 Wissen',gedaechtnis:'🧩 Gedächtnis',geschick:'🎯 Geschick',spass:'🎲 Spaß'};
@@ -1595,25 +1589,20 @@ setMode(S.mode);
 function matTable(list){const m=new Map();list.forEach(g=>(g.mat||[]).forEach(t=>{if(!m.has(t))m.set(t,[]);m.get(t).push(g.title)}));return [...m]}
 function buildInfo(){
   const li=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
-  let h='<h2>📋 Alle Spiele, Fragen und Material</h2>';
+  let h='<h2>📋 Alle Spiele, Fragen und Material</h2><p><a href="schlag-den-gegner/Schlag-den-Gegner-Anleitung.pdf" download style="color:var(--gold);font-weight:700">⬇ Anleitung und Material als PDF herunterladen</a></p>';
   const mt=matTable(GAMES);
   h+=`<div class="g" id="infoMat"><h3>🧰 Material für diese Show (${esc(MODES[S.mode].name)}, ${GAMES.length} Spiele)</h3>`+(mt.length?'<table>'+mt.map(m=>`<tr><td>${esc(m[0])}</td><td class="meta">${esc(m[1].join(', '))}</td></tr>`).join('')+'</table>':'<p>Für diese Spielauswahl wird kein Material gebraucht.</p>')+'<p class="meta">Alles andere läuft digital. Sieh dir die Liste vor der Stunde an: Fehlt dir etwas, im Einrichtungsbildschirm „Spiele ausschließen“ und neu mischen.</p></div>';
   h+='<div class="g"><h3>📦 Allgemeine Materialliste (reicht für alle Spiele)</h3><table>'+[
-    ['30 Becher (Papp- oder Plastikbecher)','Becherturm, Dosenwerfen, Kugel-Tausch, Flummis, Engelchen'],
-    ['2 Becher mit Ball an ca. 30 cm Schnur (selbstgebaut)','Bilboquet'],
-    ['ca. 20 Papierkugeln','Dosenwerfen, Ring-Ball'],
+    ['30 Becher (Papp- oder Plastikbecher)','Becherturm, Kugel-Tausch, Tischtennis-Wurf'],
     ['12 rote und 12 blaue kleine Kugeln (Murmeln, Knete, Papier)','Kugel-Tausch'],
     ['ca. 40 leichte Kügelchen (Papierschnipsel, Watte, Styropor)','Ball saugen'],
     ['Strohhalme (für jede Person ein neuer) und 2 Schalen','Ball saugen'],
-    ['2 Tischtennisbälle, 2 Hefte, Klebeband','Ball wedeln'],
-    ['2 Flummis','Flummis'],
-    ['1 Reifen oder Papierkorb','Ring-Ball'],
-    ['6 gleiche Klötze (z. B. Radiergummis) und 4 Lineale','Klötze stapeln'],
-    ['2 ungespitzte Bleistifte mit Filzstift-Strich, 2 Spitzer','Anspitzen'],
+    ['2 Tischtennisbälle','Tischtennis-Wurf, Ball wedeln'],
+    ['2 Hefte, Klebeband','Ball wedeln'],
     ['2 Plastikflaschen (0,5 l), halb mit Wasser','Bottle Flip'],
     ['Maßband und Seil (ca. 3 m)','Schätzen'],
     ['Kreide oder Boardmarker','Schätzen, Montagsmaler'],
-    ['Papier und Stifte','Engelchen (Papierfiguren), Kettenmathe, Salat'],
+    ['Papier und Stifte (optional)','Kettenmathe, Salat'],
     ['2 Buzzer, Tafel oder Beamer mit Ton','alle Quizspiele']
   ].map(m=>`<tr><td>${m[0]}</td><td class="meta">${m[1]}</td></tr>`).join('')+'</table></div>';
   h+=`<div class="g"><h3>Ablauf</h3><p>Das n-te Spiel bringt n Punkte. Wer mehr als die Hälfte aller Punkte hat – oder nicht mehr einzuholen ist – gewinnt. Pro Spiel zeigt die Seite zuerst nur den Titel, die Teams bestimmen ihre Spieler, dann werden die Regeln erklärt. Die Spiele werden bei jeder neuen Show <b>zufällig ausgewählt</b>: Anzahl und Mischung der Spielarten sind festgelegt (kurzes Spiel: 9 Spiele, ca. 45 Minuten; langes Spiel: 14 Spiele, höchstens 75 Minuten).</p>
@@ -1635,7 +1624,7 @@ function buildInfo(){
     if(T==='Kettenmathe')h+='<div class="meta">Die 5 Ketten:</div>'+li(CHAINS.map((c,i)=>`Kette ${i+1}: ${c.start} ${c.list.map(([o,n])=>o+' '+n).join(' ')} → <b>${c.result}</b>`));
     if(T==='Salat')h+='<div class="meta">Wörter (so erscheinen die Buchstaben → Lösung):</div>'+li(SALAT.slice(0,6).map(w=>scrWord(w)+' → <b>'+esc(w)+'</b>'));
     if(T==='Wortkette')h+='<div class="meta">Startwörter der Reihe nach: Schule, Apfel, Tisch, Hund, Sonne, Katze …</div>';
-    if(T==='Blamieren oder Kassieren')h+='<div class="meta">Kategorien mit je 2 Fragen: Tiere, Geografie, Sport, Natur, Mathe, Deutsch – die Fragen stehen mit Antwort im Spiel selbst (Knopf „Lösung (Lehrkraft)“).</div>';
+    if(T==='Blamieren oder Kassieren')h+='<div class="meta">Kategorien und Fragen mit Lösung:</div>'+li(CQ.map(c=>'<b>'+esc(c[0])+':</b> '+c[1].map(q=>esc(q[0])+' → <b>'+esc(q[1])+'</b>').join(' · ')));
     if(T==='Stimmt’s?')h+='<div class="meta">Behauptungen in dieser Reihenfolge:</div>'+li(STIMMT.map(s=>esc(s[0])+' → <b>'+(s[1]?'stimmt':'stimmt nicht')+'</b> ('+esc(s[2])+')'));
     if(T==='Zuordnen')h+='<div class="meta">Die 4 Aufgaben:</div>'+li(ZUORD.map(z=>'<b>'+esc(z[0])+':</b> '+z[1].map(p=>esc(p[0])+' – '+esc(p[1])).join(', ')));
     if(T==='Wer lügt?')h+='<div class="meta">Aussagen in dieser Reihenfolge (die wahre ist markiert):</div>'+li(LUEGE.map(l=>l[0].map((s,k)=>(k===l[1]?'<b>✔ ':'')+'ABC'[k]+': '+esc(s)+(k===l[1]?'</b>':'')).join(' · ')));
@@ -1655,6 +1644,25 @@ function openInfo(sec){buildInfo();$('info').classList.add('on');$('info').scrol
 $('btnInfo1').onclick=()=>openInfo();$('btnInfo2').onclick=()=>openInfo();$('infoClose').onclick=()=>$('info').classList.remove('on');
 
 applyColors();
+/* Druckansicht für die PDF (Aufruf: schlag-den-gegner.html#pdf) */
+function buildPdf(){
+  S.lineups={};PREF.excl=[];PREF.buzz='screen';buildInfo();
+  const doc=el('div');doc.id='info';doc.className='print';const inner=el('div','in');inner.innerHTML=$('infoBody').innerHTML;doc.append(inner);
+  inner.querySelectorAll('#infoMat,a[download]').forEach(x=>x.remove());
+  inner.querySelector('h2').textContent='Schlag den Gegner – Anleitung und Material';
+  [['Montagsmaler – Begriffskarten',MALEN],['Stirnraten – Begriffskarten',STIRN]].forEach(([t,list])=>{
+    inner.insertAdjacentHTML('beforeend',`<div class="sheet"><h2>✂ ${t}</h2><p class="meta">Zum Ausschneiden. Die Kinder, die raten, dürfen die Karten nicht sehen.</p><div class="cards">${list.map(w=>`<div>${esc(w)}</div>`).join('')}</div></div>`)});
+  document.body.replaceChildren(doc);
+  const st=el('style');st.textContent=`html{font-size:11px!important}html,body{height:auto!important;overflow:visible!important;background:#fff!important}body::before,body::after{display:none!important}
+  #info.print{display:block;position:static;overflow:visible;background:#fff;color:#111;padding:0}
+  #info.print *{color:#111!important;text-shadow:none!important}
+  #info.print .g{background:#fff;border:1px solid #999;break-inside:auto}#info.print h3{break-after:avoid}
+  #info.print tr,#info.print li{break-inside:avoid}#info.print td{vertical-align:top;padding:.1rem .6rem .1rem 0}
+  .sheet{break-before:page}.cards{display:grid;grid-template-columns:repeat(3,1fr)}.cards div{border:1px dashed #666;text-align:center;padding:1.6rem .4rem;font-size:1.6rem;break-inside:avoid}
+  @page{size:A4;margin:14mm}`;document.head.append(st);
+}
+if(location.hash==='#pdf')buildPdf();
+
 </script>
 </body>
 </html>
