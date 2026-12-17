@@ -1101,7 +1101,7 @@ GAMES.push({id:12,title:'Kettenmathe',icon:'🔗',players:'3 Spieler',mat:['Zett
 }});
 
 /* 13: Kugel-Tausch (neu) – echtes Material, digitale Stoppuhr */
-GAMES.push({id:13,title:'Kugel-Tausch',icon:'🔴🔵',players:'2 Spieler',mat:['4 Becher (2 pro Team)','je Team 6 rote + 6 blaue Kugeln (z. B. Murmeln, Tischtennisbälle, Knet- oder Papierkugeln)'],rules:'Becher 1 enthält <b>6 rote Kugeln</b>, Becher 2 enthält <b>6 blaue Kugeln</b>. Ziel: In <b>jedem Becher sollen 3 rote und 3 blaue Kugeln</b> liegen. Ihr dürft immer nur <b>eine Kugel auf einmal</b> umfüllen. Es geht auf Zeit – die Teams spielen nacheinander. Die schnellere Zeit gewinnt!',run:ctx=>{
+GAMES.push({id:13,title:'Kugel-Tausch',icon:'🔴🔵',players:'2 Spieler',mat:['4 Becher (2 pro Team)','je Team 3 rote + 3 blaue Kugeln (z. B. Murmeln, Tischtennisbälle, Knet- oder Papierkugeln)'],rules:'Becher 1 enthält <b>3 rote Kugeln</b>, Becher 2 enthält <b>3 blaue Kugeln</b>. Ziel: Die Farben <b>tauschen</b> – in Becher 1 liegen am Ende <b>3 blaue</b>, in Becher 2 <b>3 rote Kugeln</b>. Ihr dürft immer nur <b>eine Kugel auf einmal</b> umfüllen. Es geht auf Zeit – die Teams spielen nacheinander. Die schnellere Zeit gewinnt!',run:ctx=>{
   const st=ctx.stage;st.innerHTML='';
   const times=[null,null];let t0=[0,0],run=[false,false];
   const wrap=el('div','bf'),cols=[];
@@ -1557,7 +1557,7 @@ function buildInfo(){
   h+=`<div class="g" id="infoMat"><h3>🧰 Material für diese Show (${esc(MODES[S.mode].name)}, ${GAMES.length} Spiele)</h3>`+(mt.length?'<table>'+mt.map(m=>`<tr><td>${esc(m[0])}</td><td class="meta">${esc(m[1].join(', '))}</td></tr>`).join('')+'</table>':'<p>Für diese Spielauswahl wird kein Material gebraucht.</p>')+'<p class="meta">Alles andere läuft digital. Sieh dir die Liste vor der Stunde an: Fehlt dir etwas, im Einrichtungsbildschirm „Spiele ausschließen“ und neu mischen.</p></div>';
   h+='<div class="g"><h3>📦 Allgemeine Materialliste (reicht für alle Spiele)</h3><table>'+[
     ['30 Becher (Papp- oder Plastikbecher)','Becherturm, Becherwerfen, Kugel-Tausch, Tischtennis-Wurf'],
-    ['12 rote und 12 blaue kleine Kugeln (Murmeln, Knete, Papier)','Kugel-Tausch'],
+    ['6 rote und 6 blaue kleine Kugeln (Murmeln, Knete, Papier)','Kugel-Tausch'],
     ['2 Tischtennisbälle','Tischtennis-Wurf, Ball wedeln'],
     ['2 Hefte, Klebeband','Ball wedeln'],
     ['2 Plastikflaschen (0,5 l), halb mit Wasser','Bottle Flip'],
