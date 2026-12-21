@@ -405,7 +405,6 @@ h1,h2,h3{font-family:var(--head);margin:0;letter-spacing:.03em}
 <div id="toast"><div class="tb" id="tbox"></div></div>
 <div id="info"><div class="in"><button class="btn gold small close" id="infoClose">✕ Schließen</button><div id="infoBody"></div></div></div>
 <canvas id="confetti"></canvas>
-<audio id="introAudio" src="schlag-den-gegner/intro.mp3" preload="auto"></audio>
 
 <script>
 "use strict";
@@ -457,10 +456,7 @@ const sfx={
   drum(){for(let i=0;i<8;i++)tone(90+i*6,i*.09,.12,'triangle',.25)},
   rev(){tone(140,0,.08,'sawtooth',.06)}
 };
-const IA=$('introAudio');let jt=null;
-function stopIntro(fade){if(!IA||IA.paused)return;if(!fade){IA.pause();return}let v=IA.volume;const id=setInterval(()=>{v-=.08;if(v<=0){clearInterval(id);IA.pause();IA.volume=1}else IA.volume=v},80)}
-function jingle(ms){if(!S.sound||!IA)return;clearTimeout(jt);IA.muted=false;IA.volume=1;try{IA.currentTime=0}catch(e){}IA.play().catch(()=>{});jt=setTimeout(()=>stopIntro(true),ms||6000)}
-$('btnSound').onclick=()=>{S.sound=!S.sound;$('btnSound').textContent=S.sound?'🔊':'🔇';IA.muted=!S.sound;if(!S.sound)IA.pause();save()};
+$('btnSound').onclick=()=>{S.sound=!S.sound;$('btnSound').textContent=S.sound?'🔊':'🔇';save()};
 $('btnFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
 
 /* ============ Konfetti ============ */
@@ -490,7 +486,7 @@ document.querySelectorAll('.sbt .adj button').forEach(b=>b.onclick=()=>{const t=
 /* ============ Titel ============ */
 const taglines=['Klasse gegen Klasse!','Zwei Teams. Viele Spiele.','Nur ein Team kann gewinnen!'];
 $('btnStart').onclick=()=>{
-  ac();IA.muted=!S.sound;IA.currentTime=0;IA.volume=1;IA.play().catch(()=>{});
+  ac();
   $('btnStart').remove();
   const lg=document.querySelector('#scrTitle .logo');lg.classList.remove('spin');void lg.offsetWidth;lg.classList.add('spin');
   let i=0;const t=$('tag');
@@ -553,7 +549,7 @@ $('btnGo').onclick=()=>{
   } else {if(S.runMode&&S.runMode!==S.mode)resetKeep();enterHub()}
 };
 function resetKeep(){const n=S.names,c=S.cols,so=S.sound,m=S.mode;S=fresh();S.names=n;S.cols=c;S.sound=so;S.mode=m;setMode(m);save()}   // neue Show = neue zufällige Spielauswahl
-function enterHub(){S.started=true;S.runMode=S.mode;save();stopIntro(true);applyColors();sfx.start();renderSB();renderHub();show('scrHub')}
+function enterHub(){S.started=true;S.runMode=S.mode;save();applyColors();sfx.start();renderSB();renderHub();show('scrHub')}
 
 /* ============ Übersicht ============ */
 function remaining(){let r=0;GAMES.forEach(g=>{const v=S.results[g.id];if(v===undefined||v===-1)r+=g.id});return r}
@@ -645,7 +641,7 @@ function award(gm,w){
   }
   S.results[gm.id]=w;S.history.push({id:gm.id,w,pts:w>=0?gm.id:0});
   if(w>=0)S.scores[w]+=gm.id;
-  save();jingle(6500);
+  save();
   if(w===-1){sfx.wrong();toast('🤝 Unentschieden!<small>Keine Punkte – dieses Spiel kann später wiederholt werden.</small>',3000,after)}
   else{sfx.win();confetti(110);toast(`<span style="color:var(--c${w});filter:brightness(1.5)">${tn(w)}</span><br>+${gm.id} ${gm.id===1?'Punkt':'Punkte'}!`,3000,after);setTimeout(()=>renderSB(w),900)}
   function after(){renderSB();const e=endState();if(e)showEnd(e.w);else{renderHub();show('scrHub')}}
@@ -661,7 +657,7 @@ function showEnd(w){
     $('endS').innerHTML=`Endstand: ${tn(0)} <b>${S.scores[0]}</b> : <b>${S.scores[1]}</b> ${tn(1)}`;
     box.append(btn('Neue Show','gold big',newShow));
     if(Object.keys(S.results).length<NGAMES)box.append(btn('Weiterspielen','',()=>{renderHub();show('scrHub')}));
-    sfx.win();jingle(9000);confetti(300);setTimeout(()=>confetti(200),1200);setTimeout(()=>confetti(200),2500);
+    sfx.win();confetti(300);setTimeout(()=>confetti(200),1200);setTimeout(()=>confetti(200),2500);
   }
 }
 function newShow(){resetKeep();renderSB();renderHub();show('scrHub')}
